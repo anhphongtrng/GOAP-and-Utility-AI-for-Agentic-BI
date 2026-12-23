@@ -1,0 +1,12 @@
+title = "Agentic BI Gitleaks Configuration"
+
+[extend]
+# Kế thừa toàn bộ bộ luật nhận diện secrets mặc định của gitleaks
+useDefault = true
+
+[[allowlists]]
+description = "Allow known dummy placeholder keys used in .env.example and guardrail unit tests"
+regexes = [
+    '''sk-your-key-here''',
+    '''sk-abcdefghijklmnopqrstuvwxyz123''',
+]
