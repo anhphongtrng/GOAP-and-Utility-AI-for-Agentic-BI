@@ -21,8 +21,9 @@ Mục tiêu nghiên cứu là đo ảnh hưởng của GOAP và Utility AI đế
 | Đa chiều | Người chơi cấp cao chi tiêu nhiều nhất vào nhóm vật phẩm nào theo tháng? |
 | Thiếu dữ liệu | Doanh thu kỳ trước là bao nhiêu khi dữ liệu kỳ đó chưa có? |
 | Mơ hồ | Doanh thu gần đây có tốt không? |
+| Phân tích mở / Chẩn đoán (giới hạn ngân sách) | Doanh thu tháng 11 giảm — những yếu tố nào đóng góp chính (trong giới hạn 2–3 truy vấn)? |
 
-Với câu hỏi mơ hồ, hệ thống yêu cầu làm rõ hoặc nêu giả định. Khi thiếu dữ liệu, báo cáo nêu phần còn thiếu. Với dữ liệu quan sát, hệ thống không khẳng định quan hệ nhân quả nếu chưa có bằng chứng.
+Với câu hỏi mơ hồ, hệ thống yêu cầu làm rõ hoặc nêu giả định. Khi thiếu dữ liệu, báo cáo nêu phần còn thiếu. Với câu hỏi phân tích mở dưới giới hạn ngân sách, Utility AI chấm điểm để chọn hướng phân tích có lợi ích/chi phí cao nhất trước khi GOAP lập kế hoạch. Với dữ liệu quan sát, hệ thống không khẳng định quan hệ nhân quả nếu chưa có bằng chứng.
 
 ## 4. Chức năng tối thiểu của Agent
 
@@ -38,7 +39,7 @@ Với câu hỏi mơ hồ, hệ thống yêu cầu làm rõ hoặc nêu giả đ
 | Thành phần | Trách nhiệm |
 |---|---|
 | LLM | Hiểu câu hỏi, hỗ trợ chọn công cụ ở V1 và tổng hợp báo cáo từ bằng chứng. Đầu ra có cấu trúc được kiểm tra trước khi sử dụng. |
-| GOAP | Tìm chuỗi hành động đạt Goal từ World State, Preconditions, Effects và Action Cost. Cập nhật trạng thái và lập lại kế hoạch khi kết quả thay đổi. |
+| GOAP | Tìm chuỗi hành động tham số hóa (Parameterized Actions) đạt Goal từ World State, Preconditions, Effects và Action Cost. Cập nhật trạng thái và lập lại kế hoạch khi kết quả thay đổi. |
 | Utility AI | Chấm điểm, xếp hạng hướng phân tích theo mức liên quan, nhu cầu bằng chứng, lợi ích và chi phí. Loại hướng không khả thi, lưu điểm và lý do lựa chọn. |
 | Semantic Layer | Cung cấp Measure, Dimension, KPI và bộ lọc thống nhất. Kiểm tra yêu cầu, sinh SQL có tham số, truy vấn PostgreSQL và chuẩn hóa kết quả. |
 | RabbitMQ | Truyền sự kiện yêu cầu phân tích, yêu cầu và kết quả truy vấn, hoàn tất hoặc thất bại. Hỗ trợ ACK, publisher confirms, retry có giới hạn và xử lý trùng. |
@@ -67,7 +68,7 @@ Với câu hỏi mơ hồ, hệ thống yêu cầu làm rõ hoặc nêu giả đ
 | V2 | LLM + GOAP | GOAP lập kế hoạch hành động dựa trên trạng thái và mục tiêu. |
 | V3 | LLM + GOAP + Utility AI | Utility AI ưu tiên hướng phân tích, GOAP lập kế hoạch thực hiện. |
 
-Ba phiên bản dùng cùng database, Semantic Layer, RabbitMQ, công cụ truy vấn, mô hình LLM, bộ câu hỏi, cách tính metric và giới hạn ngân sách. Ghi nhận cả lần chạy thất bại và kết quả một phần. Đánh giá độ chính xác câu trả lời và bằng chứng, tỷ lệ hoàn thành, số truy vấn và truy vấn trùng, bước lập kế hoạch, độ trễ, token và chi phí LLM.
+Ba phiên bản dùng cùng database, Semantic Layer, RabbitMQ, công cụ truy vấn, mô hình LLM, bộ câu hỏi, cách tính metric và giới hạn ngân sách. Bộ câu hỏi được tách thành **Dev set** (tinh chỉnh prompt/trọng số) và **Final Test set** (chạy chốt số liệu ở giai đoạn thực nghiệm). CI trên mỗi push/PR dùng **Mock LLM** (không cần API key thật); LLM thật chỉ chạy trong workflow riêng (thủ công/Staging) hoặc khi chạy Evaluation chính thức. Ghi nhận cả lần chạy thất bại và kết quả một phần. Đánh giá độ chính xác câu trả lời và bằng chứng, tỷ lệ hoàn thành, số truy vấn và truy vấn trùng, bước lập kế hoạch, độ trễ, token và chi phí LLM.
 
 ## 9. Tiêu chí hoàn thành
 
@@ -99,7 +100,7 @@ Các ngưỡng dưới đây là **mục tiêu nghiệm thu đề xuất**, chư
 | Thời gian tối đa mỗi phiên | 90 giây, sau đó trả PARTIAL hoặc FAILED có lý do | Giới hạn tài nguyên khi truy vấn hay LLM chậm. |
 | Dữ liệu benchmark | 10.000 players, 100–200 items, 100.000 transactions, 200.000 sessions | Đủ nhiều kỳ và nhóm để thử phân tích đa chiều theo quy mô khởi đầu của checklist. |
 
-3.000 phiên đang hoạt động khác với 3.000 truy vấn LLM đang chạy cùng lúc. Nếu yêu cầu thực sự là 3.000 truy vấn đồng thời, cần chốt lại SLO, hạn mức LLM và hạ tầng. Kịch bản gửi dồn dùng hàng đợi, giới hạn tốc độ và phản hồi quá tải rõ ràng. Chưa xác nhận hệ thống đạt các ngưỡng trên.
+3.000 phiên đang hoạt động khác với 3.000 truy vấn LLM đang chạy cùng lúc. Nếu yêu cầu thực sự là 3.000 truy vấn đồng thời, cần chốt lại SLO, hạn mức LLM và hạ tầng. Kịch bản gửi dồn dùng hàng đợi, giới hạn tốc độ và phản hồi quá tải rõ ràng. Mục tiêu của Load Test là **đo ngưỡng chịu tải tối đa thực tế của hạ tầng triển khai** (p95, error rate, queue backlog), **chứng minh khả năng mở rộng ngang Query Worker**, và ghi rõ giới hạn tải hỗ trợ tại cổng kiểm tra trước Production. Chưa xác nhận hệ thống đạt các ngưỡng 3.000 phiên trên một hạ tầng đơn lẻ.
 
 ### 10.2. Hạ tầng dự kiến
 
