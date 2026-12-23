@@ -16,6 +16,7 @@ router 2 tầng). `get_llm(task_type)` là điểm duy nhất quyết định mo
 from typing import Literal
 
 from langchain_openai import ChatOpenAI
+from pydantic import SecretStr
 
 from src.config import get_settings
 
@@ -53,6 +54,6 @@ def get_llm(task_type: TaskType = "generate") -> ChatOpenAI:
 
     return ChatOpenAI(
         model=model_name,
-        api_key=settings.openai_api_key,
+        api_key=SecretStr(settings.openai_api_key),
         temperature=temperature,
     )

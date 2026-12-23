@@ -51,7 +51,7 @@ async def llm_reason(state: AgentState) -> AgentDecision:
         max_iterations=state.get("max_iterations", 8),
         tool_names=", ".join(TOOL_REGISTRY),
     )
-    return await llm.ainvoke(prompt)
+    return AgentDecision.model_validate(await llm.ainvoke(prompt))
 
 
 def make_reason_node(reason_fn: ReasonFn | None = None):
@@ -66,10 +66,11 @@ def make_reason_node(reason_fn: ReasonFn | None = None):
         if decision.action == "tool" and decision.tool_name not in TOOL_REGISTRY:
             logger.error("FAILED reason — tool bịa %r ngoài registry", decision.tool_name)
             raise ValueError(
-                f"AgentDecision chọn tool không tồn tại: {decision.tool_name!r}. "
-                f"Tool hợp lệ: {sorted(TOOL_REGISTRY)}"
+                f"AgentDecision chọn tool không tồn tại: {decision.tool_name!r}. Tool hợp lệ: {sorted(TOOL_REGISTRY)}"
             )
-        logger.info("reason iter=%d action=%s tool=%s", state.get("iteration_count", 0), decision.action, decision.tool_name)
+        logger.info(
+            "reason iter=%d action=%s tool=%s", state.get("iteration_count", 0), decision.action, decision.tool_name
+        )
         return {"last_decision": decision.model_dump(), "stage": "reason"}
 
     return reason_node

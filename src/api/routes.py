@@ -8,6 +8,7 @@ gửi lại kèm Command(resume=...) khi user duyệt/từ chối hành động 
 import logging
 
 from fastapi import APIRouter, HTTPException
+from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command
 from pydantic import BaseModel
 
@@ -19,7 +20,7 @@ logger = logging.getLogger("ai20k.api")
 router = APIRouter()
 
 
-def _config(session_id: str) -> dict:
+def _config(session_id: str) -> RunnableConfig:
     return {"configurable": {"thread_id": session_id}}
 
 

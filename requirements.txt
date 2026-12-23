@@ -4,6 +4,17 @@
 # Refresh on Linux with Python 3.11:
 #   pip-compile --strip-extras --no-emit-index-url --output-file requirements.txt requirements.in
 
+ast-serialize==0.13.1
+    # via mypy
+librt==0.17.0
+    # via mypy
+mypy==2.5.0
+    # via -r requirements.in
+mypy-extensions==1.2.0
+    # via mypy
+pathspec==1.1.1
+    # via mypy
+
 annotated-doc==0.0.7
     # via fastapi
 annotated-types==0.8.0

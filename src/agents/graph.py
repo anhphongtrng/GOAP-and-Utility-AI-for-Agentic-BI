@@ -25,6 +25,7 @@ import logging
 
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
 from src.agents.guardrails import GuardrailViolation, guardrails
@@ -80,6 +81,7 @@ def make_entry_node(max_iterations: int):
 # giờ xảy ra — tức no-op. Bốn router dưới đây đều được test phủ.)
 # ---------------------------------------------------------------------------
 
+
 def route_after_guardrail(state: AgentState) -> str:
     """Input bị chặn -> finalize (nhắn từ chối); hợp lệ -> reason."""
     return "finalize" if state.get("refusal_reason") else "reason"
@@ -115,7 +117,7 @@ def build_graph(
     generate_fn: GenerateFn | None = None,
     max_iterations: int | None = None,
     checkpointer=None,
-) -> StateGraph:
+) -> CompiledStateGraph:
     """Compile graph. Tham số injectable để test mock LLM, không gọi API thật."""
     settings = get_settings()
     max_iter = max_iterations if max_iterations is not None else settings.agent_max_iterations

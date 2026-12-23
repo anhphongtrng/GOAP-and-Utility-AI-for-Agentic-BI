@@ -39,14 +39,15 @@ async def llm_generate(state: AgentState, partial: bool = False) -> FinalAnswer:
     trace = "\n".join(f"- {t['tool']}({t['args']}) -> {t['output']}" for t in state.get("tool_trace", []))
     partial_note = (
         "\nLƯU Ý: hết vòng lặp tối đa mà chưa đủ dữ kiện — trả lời phần có được và ghi rõ phần thiếu."
-        if partial else ""
+        if partial
+        else ""
     )
     prompt = _GENERATE_PROMPT.format(
         query=state.get("query", ""),
         tool_trace=trace or "(không có tool nào được gọi)",
         partial_note=partial_note,
     )
-    return await llm.ainvoke(prompt)
+    return FinalAnswer.model_validate(await llm.ainvoke(prompt))
 
 
 def _make_finalize(generate_fn: GenerateFn | None, partial: bool):
@@ -56,10 +57,7 @@ def _make_finalize(generate_fn: GenerateFn | None, partial: bool):
         # Nhánh từ chối do guardrail input — không gọi LLM, trả lời canned tường minh.
         if state.get("refusal_reason"):
             refusal = FinalAnswer(
-                answer=(
-                    "Tôi không thể xử lý yêu cầu này: "
-                    f"{state['refusal_reason']}"
-                ),
+                answer=(f"Tôi không thể xử lý yêu cầu này: {state['refusal_reason']}"),
                 confidence=1.0,
                 used_tools=[],
             )
