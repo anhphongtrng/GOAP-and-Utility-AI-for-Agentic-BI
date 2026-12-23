@@ -14,8 +14,10 @@ env/
 
 # Environment variables
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
+*.pem
+*.key
 
 # IDE
 .vs/
@@ -55,7 +57,3 @@ out/
 # Build
 *.pyc
 *.pyo
-
-# AI logs — tracked structure, ignored content
-.ai-log/*.jsonl
-.ai-log/archive/

@@ -43,7 +43,7 @@ Khi xây dựng AI Agent, mỗi lần gọi LLM (GPT-4, Claude, v.v.) đều t�
 
 ---
 
-## 8 chiến lược giảm chi phí
+## Chiến lược giảm chi phí
 
 ### 1. Dùng model rẻ nhất đủ cho task
 
@@ -150,15 +150,6 @@ def should_continue(state):
         return "research"
     return END
 ```
-
-### 8. Monitor usage bằng LangSmith
-
-LangSmith tự động track token usage cho mỗi LLM call. Kiểm tra dashboard định kỳ để phát hiện:
-- Node nào tốn nhiều tokens nhất
-- Có request bất thường không (agent lặp quá nhiều)
-- Tổng chi phí theo ngày/tuần
-
----
 
 ## Thiết lập budget limit
 

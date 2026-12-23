@@ -9,23 +9,6 @@ weight: 2
 Bổ sung cho [Common Mistakes](common-mistakes.md) (code quality). Phần này là
 **agent-practice** anti-pattern — lỗi về cấu hình AI agent, prompt, eval, guardrail.
 
-## 1. Hardcoded absolute path — team 005
-
-```json
-// ❌ Gãy khi move repo / share team
-"command": "python /Users/huyenchu/A20-App-005/scripts/log_hook.py"
-```
-
-```json
-// ✅ Dùng biến môi trường / relative path
-"command": "bash scripts/_pyrun.sh scripts/log_hook.py --tool=claude"
-```
-
-## 2. `.bak` vô hiệu hoá hooks — team 007
-
-`.claude/settings.json.bak` → hook TẮT, AI logging không chạy, mất dấu vết dùng AI.
-Nếu muốn tắt tạm, comment có lý do + reminder bật lại. Đừng rename `.bak`.
-
 ## 3. Stub code không dùng gây nhầm — team 005, 006, 008
 
 `src/agent.py` boilerplate generic ("You are a helpful assistant") KHÔNG được dùng,

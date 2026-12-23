@@ -85,7 +85,6 @@ uvicorn src.main:app --reload
 - [x] Source Code (GitHub)
 - [x] README.md
 - [x] Architecture Diagram (`docs/diagrams/architecture.md`)
-- [x] AI Logs (auto-collected)
 - [ ] Live URL / Deploy
 - [ ] Video Demo
 - [ ] Pitch Deck (`presentation/`)

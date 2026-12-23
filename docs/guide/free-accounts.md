@@ -27,7 +27,6 @@ Trước khi đăng ký tài khoản, hãy hiểu bạn sẽ cần gì:
 | Vector Store | ChromaDB / Pinecone / Qdrant | Self-host / Cloud | Lưu trữ embedding để tìm kiếm ngữ nghĩa |
 | Frontend | Next.js / Streamlit | Vercel / Streamlit Cloud | Giao diện người dùng |
 | DevOps | Docker + GitHub Actions | GitHub | Đóng gói & tự động deploy |
-| Monitoring | Langfuse / LangSmith | Cloud / Self-host | Theo dõi hoạt động của AI Agent |
 
 > 💡 **MẸO:** Template dự án (`ai20k-agent-template`) đã được setup sẵn cho stack này. Bạn chỉ cần fork về và bắt đầu code!
 
@@ -213,30 +212,6 @@ Bạn cần cloud hosting để deploy ứng dụng lên internet, để ban gi�
 
 Monitoring giúp bạn biết AI Agent đang hoạt động ra sao, có lỗi gì, và chất lượng response thế nào. Đây cũng là tiêu chí đánh giá DevOps trong Demo Day.
 
-### Langfuse — KHUYÊN DÙNG (Open-source, unlimited)
-
-- **Cloud miễn phí:** 50,000 traces/tháng, 2 users, 30 ngày retention
-- **Self-hosted:** UNLIMITED traces, UNLIMITED users — MIT license
-- **Tương thích:** Hoạt động với mọi LLM framework (LangChain, LangGraph, OpenAI SDK...)
-- **Đăng ký:** Cloud: https://cloud.langfuse.com | Self-hosted: https://github.com/langfuse/langfuse
-
-> 💡 **MẸO:** Langfuse self-hosted là lựa chọn TỐT NHẤT — không giới hạn, chạy trong Docker cùng FastAPI. 10x nhiều traces hơn LangSmith trên cloud!
-
-### LangSmith — Chính thức từ LangChain
-
-- **Gói miễn phí:** 5,000 traces/tháng, 1 user, 14 ngày retention
-- **Ưu điểm:** Tích hợp sâu với LangChain/LangGraph (dùng trong template)
-- **Đăng ký:** https://smith.langchain.com
-
-![Giao diện LangSmith (smith.langchain.com)](book-media/free-accounts/langsmith.jpg)
-
-### Phoenix by Arize — Open-source AI Observability
-
-- **Gói miễn phí:** Hoàn toàn miễn phí, open-source. Không giới hạn.
-- **Cài đặt:** `pip install arize-phoenix` — chạy local
-- **Features:** Embedding visualization, drift detection, token monitoring
-- **GitHub:** https://github.com/arize-ai/phoenix
-
 ### Grafana Cloud — Monitoring hạ tầng tổng quát
 
 - **Gói miễn phí:** 3 users, 10K metrics, 50 GB logs/tháng, 50 GB traces/tháng
@@ -316,7 +291,7 @@ Tên miền riêng **KHÔNG BẮT BUỘC** cho Demo Day — bạn hoàn toàn c�
 
 **Q: Tôi có cần thẻ tín dụng không?**
 
-A: Hầu hết **KHÔNG CẦN**. Mistral, Google Gemini, Groq, Together AI, Cohere, Supabase, Qdrant, Langfuse, GitHub, Docker Hub đều không yêu cầu thẻ tín dụng. Chỉ Render (cho một số tính năng) và Railway có thể yêu cầu.
+A: Hầu hết **KHÔNG CẦN**. Mistral, Google Gemini, Groq, Together AI, Cohere, Supabase, Qdrant, GitHub, Docker Hub đều không yêu cầu thẻ tín dụng. Chỉ Render (cho một số tính năng) và Railway có thể yêu cầu.
 
 **Q: Tôi nên dùng LLM nào?**
 
@@ -348,4 +323,4 @@ A: KHÔNG. ChatGPT Plus / Claude Pro là subscription cho chat interface, KHÔNG
 
 ---
 
-> 🔑 **ĐIỂM CHÍNH:** Đăng ký tài khoản trong Tuần 1, ưu tiên các dịch vụ KHUYÊN DÙNG (Mistral, Gemini, Render, Vercel, Supabase, GitHub, Langfuse). Chúc các đội xây dựng thành công ứng dụng AI! — *VinUni AI20K — Tìm Kiếm Nhân Tài Thực Chiến A.I*
+> 🔑 **ĐIỂM CHÍNH:** Đăng ký tài khoản trong Tuần 1, ưu tiên các dịch vụ KHUYÊN DÙNG (Mistral, Gemini, Render, Vercel, Supabase, GitHub). Chúc các đội xây dựng thành công ứng dụng AI! — *VinUni AI20K — Tìm Kiếm Nhân Tài Thực Chiến A.I*

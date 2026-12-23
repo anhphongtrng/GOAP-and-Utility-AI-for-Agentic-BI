@@ -24,8 +24,6 @@
   prompt dài trong Python string.
 - **Safety guardrail**: DANGER_KEYWORDS ở `nodes/safety_node.py`. Domain-specific →
   team phải cập nhật theo app của mình.
-- **Logging hooks**: `.claude/.cursor/.codex/.gemini/.github` auto-log prompt vào
-  `.ai-log/`. KHÔNG disable, KHÔNG bypass `--no-verify`.
 
 ## Commands hay dùng
 

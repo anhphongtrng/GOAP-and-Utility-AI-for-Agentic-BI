@@ -18,8 +18,6 @@ Technical Guidebook: <https://phoenix.note.transformerlabs.ai/technical-book>
 - **Technical Guidebook 10 chương** trong `docs/guide/`, đồng thời đọc được
   online.
 - **Checklist 10 deliverables** của Demo Day.
-- **AI usage logging** — hook cài sẵn cho 6 công cụ AI, log tự động gửi lên
-  grading server mỗi lần `git push`.
 
 ## Yêu cầu
 
@@ -58,23 +56,9 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Mở `.env` và điền `OPENAI_API_KEY`. Riêng `AI_LOG_API_KEY`, mỗi thành viên tự
-tạo key riêng tại [dashboard Phoenix](https://phoenix.note.transformerlabs.ai/api-keys)
-rồi thay vào chỗ `<get-your-api-key-from-dashboard-phoenix>` — giá trị trong
-`.env.example` chỉ là placeholder, để nguyên thì log không vào được hệ thống chấm.
+Mở `.env` và điền `OPENAI_API_KEY` khi sử dụng LLM qua API.
 
-### 4. Cài hook ghi log AI
-
-```bash
-bash scripts/setup_hooks.sh                                      # Linux / macOS / Git Bash
-powershell -ExecutionPolicy Bypass -File scripts\setup_hooks.ps1 # Windows PowerShell
-```
-
-Chạy một lần sau khi clone. Hook ghi lại prompt khi bạn dùng Claude Code, Cursor,
-Codex CLI, Gemini CLI, Antigravity hoặc GitHub Copilot, và cài pre-push hook để
-đẩy log lên server.
-
-### 5. Chạy server
+### 4. Chạy server
 
 ```bash
 uvicorn src.main:app --reload --port 8000
@@ -99,15 +83,13 @@ src/
   config.py          Pydantic Settings
   main.py            App entry point
 tests/               pytest suite
-scripts/             Hook ghi log AI + installer
+scripts/             Script hỗ trợ dự án
 docs/
   guide/             Technical Guidebook (nguồn của bản online)
   architecture.md     Trách nhiệm các thành phần
   diagrams/           Architecture, Container, Component và các sơ đồ khác
 eval/                Kết quả evaluation
 presentation/        Slide và video Demo Day
-.claude/ .codex/ .cursor/ .gemini/ .agents/ .github/hooks/
-                     Config hook cho từng công cụ
 .github/workflows/   CI
 Dockerfile           Multi-stage build
 docker-compose.yml   Chạy backend bằng Docker
@@ -141,7 +123,6 @@ bằng bất kỳ markdown viewer nào.
 | 1 | Source code | `src/` | Khung sẵn |
 | 2 | README | copy `README_boilerplate.md` thành `README.md` | Khung sẵn |
 | 3 | Architecture diagram | `docs/diagrams/architecture.md` | Sơ đồ thiết kế |
-| 4 | AI logs | LangSmith (3 biến môi trường) + auto AI usage logging | Cấu hình sẵn |
 | 5 | Live URL | deploy lên Render/Vercel | CI/CD sẵn |
 | 6 | Video demo | `presentation/` | Đội tự làm |
 | 7 | Pitch deck | `presentation/` | Đội tự làm |
@@ -159,97 +140,6 @@ bằng bất kỳ markdown viewer nào.
 | Giao diện | Next.js hoặc Streamlit (đội tự chọn, hướng dẫn ở chương 6) |
 | Lint / test | ruff + pytest 8 |
 | DevOps | Docker + GitHub Actions |
-
-## AI usage logging
-
-Mọi prompt được ghi vào `.ai-log/session.jsonl` và tự động gửi lên grading server
-ở bước pre-push.
-
-| Công cụ | Cấu hình | Thời điểm ghi |
-|---|---|---|
-| Claude Code | `.claude/settings.json` | mỗi prompt (`UserPromptSubmit`) |
-| Cursor | `.cursor/hooks.json` | mỗi prompt và khi dừng |
-| OpenAI Codex CLI | `.codex/hooks.json` | mỗi prompt và khi dừng (hỗ trợ cả Windows qua `commandWindows`) |
-| Gemini CLI | `.gemini/settings.json` | mỗi lượt agent chạy |
-| GitHub Copilot | `.github/hooks/hooks.json` | mỗi prompt và cuối session |
-| Antigravity IDE | `.agents/hooks.json` | mỗi prompt, kèm lần quét lại lúc `git push` |
-
-Dùng ChatGPT hay công cụ web khác thì log thủ công:
-
-```bash
-bash scripts/_pyrun.sh scripts/log_manual.py --tool chatgpt --prompt "What you asked"
-```
-
-### Luồng hoạt động
-
-Log đi qua hai chặng: **ghi** (mỗi khi bạn dùng AI) và **gửi** (mỗi khi bạn `git push`).
-
-```mermaid
-flowchart LR
-    subgraph S1["Chặng 1 · GHI — mỗi khi dùng AI"]
-        A["Công cụ AI<br/>Claude Code, Cursor, Codex,<br/>Gemini CLI, Copilot, Antigravity"]
-        B["Hook trong repo<br/>gọi scripts/log_hook.py"]
-        C[".ai-log/session.jsonl<br/>mỗi event một dòng JSON"]
-        A -- "prompt · gọi tool · kết thúc lượt" --> B
-        B -- "chuẩn hoá, ghi 1 dòng" --> C
-    end
-
-    subgraph S2["Chặng 2 · GỬI — mỗi lần git push"]
-        D["git pre-push hook<br/>(cài bằng setup_hooks)"]
-        E["scripts/submit_log.py<br/>đọc token trong .env<br/>gửi lô 500 dòng"]
-        F[".ai-log/archive/<br/>log đã gửi"]
-        G["Gửi lỗi: giữ lại trong<br/>session.jsonl, gửi lần push sau"]
-        D --> E
-        E -- "thành công" --> F
-        E -- "lỗi mạng / token" --> G
-    end
-
-    subgraph S3["Hệ thống chấm"]
-        H["POST /api/ingest<br/>xác định đội bằng token"]
-        I["Kho log · Dashboard"]
-        H -- "loại bản trùng" --> I
-    end
-
-    C -- "đọc session.jsonl" --> E
-    E -- "Authorization: Bearer &lt;AI_LOG_API_KEY&gt;" --> H
-```
-
-Một số điểm cần nắm:
-
-- Hook chỉ ghi khi repo có remote `origin`; không có `origin` thì event bị bỏ qua
-  (không gắn được với đội nào).
-- Token `AI_LOG_API_KEY` trong `.env` quyết định log thuộc đội nào. Trường `repo`,
-  `student` trong log chỉ để đối chiếu, không dùng để xác định đội.
-- `git push` không bao giờ bị chặn vì lỗi gửi log: log lỗi được giữ lại và gửi lại
-  ở lần push sau.
-
-#### Chuyện gì xảy ra khi push
-
-```mermaid
-sequenceDiagram
-    actor U as Thành viên đội
-    participant P as git pre-push
-    participant S as submit_log.py
-    participant L as .ai-log/
-    participant API as /api/ingest
-
-    U->>P: git push
-    P->>P: log_antigravity.py --auto ghi thêm prompt Antigravity (nếu có)
-    P->>S: chạy submit_log.py
-    S->>L: đổi tên session.jsonl thành session.pending.*.jsonl
-    Note over L: Event mới phát sinh lúc này ghi vào session.jsonl mới,<br/>không lẫn vào lô đang gửi
-    S->>API: POST tối đa 500 dòng, header Authorization: Bearer <AI_LOG_API_KEY>
-    alt Gửi thành công
-        API-->>S: 202 Accepted (accepted, duplicates)
-        S->>L: chép file pending vào archive/YYYY-MM-DD.jsonl, xoá file pending
-        S->>L: quá 500 dòng thì phần dư trả lại session.jsonl
-        Note over L: Phần dư gửi ở lần push sau
-    else Lỗi mạng / 401 / 403
-        S->>L: trả toàn bộ file pending lại session.jsonl
-        Note over L: Lần push sau tự gửi lại
-    end
-    P-->>U: push tiếp tục bình thường (exit 0)
-```
 
 ## Đóng góp
 

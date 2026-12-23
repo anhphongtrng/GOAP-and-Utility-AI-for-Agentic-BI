@@ -9,30 +9,7 @@ weight: 5
 ## Vấn đề
 
 Đội dùng nhiều AI tool (Claude Code, Cursor, Codex, Gemini, Copilot, Antigravity).
-Mỗi tool có cấu hình khác nhau. Không chuẩn hoá → logging thiếu, quyền nguy hiểm,
-agent config rời rạc.
-
-## Pattern 1: Logging hooks đa-tool (baseline — 12/12 đội)
-
-Mỗi tool có file hook riêng gọi chung `scripts/log_hook.py`:
-- `.claude/settings.json` — Claude Code
-- `.cursor/hooks.json` — Cursor
-- `.codex/hooks.json` — Codex CLI
-- `.gemini/settings.json` — Gemini CLI
-- `.github/hooks/hooks.json` — Copilot
-
-Antigravity không có hook system → dùng `.agent/rules/logging.md` (rule file) bù.
-
-## Pattern 2: Defensive `|| true` (team 003)
-
-Hook log KHÔNG được block agent khi server fail:
-
-```json
-"command": "bash scripts/_pyrun.sh scripts/log_hook.py --tool=claude 2>/dev/null || true"
-```
-
-`2>/dev/null || true` → nếu log server chết, agent vẫn chạy. Chỉ team 003 làm —
-nên áp dụng rộng rãi.
+Mỗi tool có cấu hình khác nhau. Không chuẩn hoá có thể dẫn tới quyền nguy hiểm và cấu hình rời rạc.
 
 ## Pattern 3: Triple mirror theo strength tool (team 011 CareerPulse)
 

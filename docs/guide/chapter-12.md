@@ -200,8 +200,6 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - DATABASE_URL=postgresql://agentuser:agentpass@db:5432/agentdb
       - REDIS_URL=redis://redis:6379/0
-      - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
-      - LANGSMITH_PROJECT=ai20k-agent
     depends_on:
       db:
         condition: service_healthy
@@ -498,7 +496,7 @@ Các bước deploy lên Render:
 1. Đăng ký Render bằng GitHub account
 2. Chọn "New Web Service" → "Build and deploy from a Docker image"
 3. Connect GitHub repository
-4. Thêm environment variables: `OPENAI_API_KEY`, `DATABASE_URL`, `LANGSMITH_API_KEY`
+4. Thêm environment variables: `OPENAI_API_KEY`, `DATABASE_URL`
 5. Chọn instance type: Free (512MB RAM) hoặc Starter ($7/tháng)
 6. Render tự động build Docker image và deploy
 
@@ -507,8 +505,6 @@ Các bước deploy lên Render:
 ```
 OPENAI_API_KEY=sk-proj-xxxxx
 DATABASE_URL=postgresql://user:pass@host:5432/db
-LANGSMITH_API_KEY=lsv2_pt_xxxxx
-LANGSMITH_PROJECT=ai20k-agent-production
 ENVIRONMENT=production
 LOG_LEVEL=INFO
 ```
@@ -656,33 +652,6 @@ async def chat(request: ChatRequest):
         raise
 ```
 
-### LangSmith cho AI Tracing
-
-LangSmith là công cụ monitoring chuyên biệt cho ứng dụng LLM/LangChain/LangGraph. Nó trace từng bước của agent — từ lúc nhận input, gọi LLM, retrieve documents, đến lúc trả output. AI Logs là deliverable thường được hoàn thành tốt nhất vì dễ thiết lập.
-
-Cấu hình LangSmith chỉ cần 3 environment variables:
-
-```bash
-export LANGSMITH_API_KEY="lsv2_pt_xxxxx"
-export LANGSMITH_PROJECT="ai20k-agent"
-export LANGCHAIN_TRACING_V2="true"
-```
-
-```python
-# Trong app, LangSmith tự động trace khi biến môi trường được set
-# Không cần code thêm — chỉ cần import langchain
-import os
-
-# Verify LangSmith config
-assert os.getenv("LANGCHAIN_TRACING_V2") == "true", "LangSmith not configured"
-```
-
-Trên LangSmith dashboard, bạn sẽ thấy:
-- Mỗi request là một trace
-- Mỗi bước trong graph là một span
-- Token usage, latency, cost cho mỗi LLM call
-- Input/output của mỗi node — debug dễ dàng
-
 ### Health Check Endpoint
 
 Health check endpoint là URL mà monitoring tools gọi định kỳ để kiểm tra ứng dụng còn sống và hoạt động đúng:
@@ -746,7 +715,7 @@ async def readiness_probe():
     return {"status": "ready"}
 ```
 
-> 🔑 **ĐIỂM CHÍNH:** Ba công cụ monitoring cần có: (1) Structured logging cho application logs, (2) LangSmith cho AI tracing, (3) Health check endpoint cho uptime monitoring. BTC đặc biệt chú ý AI Logs — đây là bằng chứng rõ ràng nhất rằng agent hoạt động đúng.
+> 🔑 **ĐIỂM CHÍNH:** Ba công cụ monitoring cần có: Structured logging theo dõi ứng dụng và health check kiểm tra uptime.
 
 ## Tóm tắt
 
@@ -757,7 +726,7 @@ Trong chương này, chúng ta đã tìm hiểu toàn bộ pipeline DevOps cho �
 - **Docker Compose** quản lý nhiều dịch vụ (API, database, Redis) cùng lúc với health checks và resource limits
 - **GitHub Actions CI/CD** tự động lint, test, build trên mỗi push — chuyên nghiệp và bắt buộc cho Demo Day
 - **Cloud deploy** với Render (backend) và Vercel (frontend) — đơn giản, nhanh chóng
-- **Monitoring và Logging** với structured logging, LangSmith tracing, và health check endpoint
+- **Monitoring và Logging** với structured logging và health check endpoint
 
 DevOps là tiêu chí chấm điểm riêng trong AI20K. Phần lớn đội thiếu CI/CD và không có test. Chỉ cần bạn có Docker + CI/CD + tests + health check, bạn đã ở top về DevOps.
 
@@ -769,5 +738,4 @@ DevOps là tiêu chí chấm điểm riêng trong AI20K. Phần lớn đội thi
 4. Nếu GitHub Actions CI pipeline của bạn thất bại ở bước test, bước build có chạy không? Tại sao?
 5. Tại sao không nên lưu API keys trong Docker image? Cách đúng là gì?
 6. Structured logging (JSON) ưu điểm gì so với plain text logging?
-7. LangSmith trace những thông tin gì? Tại sao nó quan trọng cho AI Agent?
 8. Health check endpoint trả về HTTP status code nào khi ứng dụng không khỏe?

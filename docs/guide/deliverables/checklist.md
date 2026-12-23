@@ -23,10 +23,6 @@ weight: 1
 - **Yêu cầu:** System diagram + Component descriptions
 - **Tips:** Dùng Mermaid syntax (render trên GitHub)
 
-#### 4. AI Logs
-- **Yêu cầu:** Log các interaction với LLM
-- **Tips:** Setup logging trong `main.py` hoặc dùng LangSmith
-
 #### 5. Live URL / Deploy
 - **Yêu cầu:** Sản phẩm chạy được trên internet
 - **Tips:** Deploy backend lên Render/Railway, frontend lên Vercel

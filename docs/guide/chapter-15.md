@@ -26,7 +26,6 @@ Mục tiêu: Hiểu LangGraph graph, state, nodes, edges. Build được agent �
 - Học LangGraph concepts: StateGraph, nodes, edges, conditional routing
 - Build graph đầu tiên: 2-3 nodes, conditional routing
 - Thử nghiệm với different state schemas (TypedDict vs Pydantic)
-- Debug với LangSmith tracing
 - Bài tập: Build agent có routing dựa trên intent (FAQ → retrieval, chitchat → respond directly)
 
 Tài liệu: LangGraph Academy Module 1-2 (4-5 giờ), Lance Martin YouTube LangGraph playlist (2 giờ).
@@ -64,7 +63,7 @@ Mục tiêu: Dockerize, viết tests, deploy lên cloud, setup CI/CD.
 - Testing: pytest, mock LLM, test coverage
 - CI/CD: GitHub Actions workflow
 - Deploy: Render (backend), Vercel (frontend)
-- Monitoring: structured logging, LangSmith, health checks
+- Monitoring: structured logging và health checks
 - Bài tập: Dockerize app, đạt 60%+ test coverage, deploy lên Render
 
 Tài liệu: Chương 12 và 8 của guidebook này, Docker official tutorial (2 giờ), pytest docs (1 giờ).

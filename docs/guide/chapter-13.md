@@ -16,7 +16,6 @@ Ban Tổ Chức (BTC) AI20K yêu cầu mỗi đội nộp **10 deliverables** ch
 | 1 | Source Code (GitHub repo) | Phần lớn có | Ngại push code dở | Push ngay tuần 1, không đợi hoàn hảo |
 | 2 | README.md | Phần lớn có | Viết cuối cùng khi hết giờ | Dùng template, 30 phút là xong 80% |
 | 3 | Architecture Diagram | Thường thiếu | Coi là "vẽ cho đẹp" | Vẽ bằng Mermaid ngay trong README (30 phút) |
-| 4 | AI Logs (LangSmith/screenshot) | Phần lớn có | Không biết config | Chỉ cần 3 env vars của LangSmith, không thêm code |
 | 5 | Live URL | Thường có | Deploy để ngày cuối | Deploy tuần 1 dù chỉ có `/health`, fix dần |
 | 6 | Video Demo | **Thiếu 11/11 đội (100%)** | Để cuối, sợ quay, không ai nhận việc | Quay bằng Loom/OBS 1 buổi chiều tuần 5 — đội có video là đội hiếm |
 | 7 | Pitch Deck | **Thiếu ~64% đội** | Viết slide khó hơn viết code | Theo template 10 slides ở mục 13.8, mỗi slide 1 câu chủ đề |
@@ -24,7 +23,7 @@ Ban Tổ Chức (BTC) AI20K yêu cầu mỗi đội nộp **10 deliverables** ch
 | 9 | Worklog (commit history) | Phần lớn có | Không biết nộp sao | `git log --oneline > docs/worklog.md` — 1 lệnh |
 | 10 | Evaluation Evidence | **Thiếu ~82% đội** | Không biết đo gì, đo thế nào | Theo chương 10 mục 10.5 — golden dataset + bảng metrics |
 
-Phân tích nhanh: deliverables dễ nhất là AI Logs và Worklog — không cần code phức tạp, chỉ cần discipline. Ba deliverables thiếu nhiều nhất — Video Demo (100% thiếu), Evaluation Evidence (82% thiếu), Pitch Deck (64% thiếu) — lại chính là ba thứ **đội nào làm được thì gần như chắc chắn vượt phần lớn các đội còn lại**. Đây không phải vòng đua code; đây là vòng đua hoàn thiện deliverables.
+Phân tích nhanh: deliverables dễ nhất là Worklog — không cần code phức tạp, chỉ cần discipline. Ba deliverables thiếu nhiều nhất — Video Demo (100% thiếu), Evaluation Evidence (82% thiếu), Pitch Deck (64% thiếu) — lại chính là ba thứ **đội nào làm được thì gần như chắc chắn vượt phần lớn các đội còn lại**. Đây không phải vòng đua code; đây là vòng đua hoàn thiện deliverables.
 
 Mỗi deliverable cần được đặt đúng vị trí trong GitHub repository:
 
@@ -55,7 +54,6 @@ project-root/
 
 **3. Architecture Diagram:** Sơ đồ kiến trúc thể hiện bạn hiểu hệ thống. Dùng draw.io (miễn phí), Mermaid (trong README), hoặc Excalidraw. Vẽ rõ: Frontend, Backend API, LangGraph Agent, Vector Store, External APIs. Vì sao hay thiếu: đội coi đây là việc "trang trí". Thực tế BGK nhìn diagram trước khi đọc code — diagram rõ ràng nâng điểm tiêu chí kỹ thuật.
 
-**4. AI Logs:** Chứng minh agent hoạt động đúng. Cách dễ nhất: dùng LangSmith (3 env vars, không cần code thêm). Hoặc screenshot terminal output cho thấy agent reasoning steps.
 
 **5. Live URL:** URL truy cập được từ internet. Deploy lên Render (backend), Vercel (frontend). Free tier chấp nhận được. Đảm bảo URL hoạt động ít nhất đến hết ngày Demo Day + 7 ngày. Dùng UptimeRobot chống sleep nếu free tier.
 
@@ -105,13 +103,6 @@ Dưới đây là checklist từng bước để đảm bảo không bỏ sót d
 - [ ] Có data flow arrows (mũi tên luồng dữ liệu)
 - [ ] File format: PNG hoặc SVG (embed trong README)
 - [ ] Có mô tả ngắn kèm sơ đồ
-
-### Checklist AI Logs
-
-- [ ] LangSmith project URL (share publicly hoặc screenshot)
-- [ ] Hoặc: screenshot terminal logs cho thấy agent reasoning
-- [ ] Ít nhất 5-10 trace examples
-- [ ] Mỗi trace cho thấy: input, LLM call, retrieval, output
 
 ### Checklist Live URL
 
@@ -201,7 +192,7 @@ Với mỗi tiêu chí, bảng playbook dưới đây trả lời đúng một c
 |--------------|--------------------|
 | Guardrail tối thiểu 2 lớp: prompt + code (Pydantic schema-lock, banned-pattern) — 11/12 đội cohort trước chỉ có 1 lớp prompt | Code guard trong `src/`, có test jailbreak trong `tests/` |
 | Có RAG thì đo được chất lượng retrieval + generation (RAGAS, xem [Chương 10](chapter-10.md) mục 10.6) | Bảng RAGAS metrics trong `docs/evaluation.md` |
-| Graph có conditional edge thật (hàm routing trả về kết quả khác nhau theo state) | LangSmith trace cho thấy 2 path khác nhau |
+| Graph có conditional edge thật (hàm routing trả về kết quả khác nhau theo state) | Test các nhánh cho thấy 2 path khác nhau |
 | Chống hallucination bằng cơ chế (citation, grounding) chứ không chỉ bằng prompt | Screenshot câu trả lời có citation verify được |
 
 ### Tiêu chí 3: Đánh giá hiệu quả (Evaluation)
@@ -519,7 +510,7 @@ agent.py                 # Tất cả agent logic
 
 **Tip 2: Deploy sớm** — Deploy tuần 1 dù chỉ có `/health`. Nhiều đội deploy ngày cuối và gặp lỗi không kịp fix.
 
-**Tip 3: Screenshot mọi thứ** — App chạy, API docs, test output, LangSmith traces, CI/CD green checks. Bằng chứng hình ảnh mạnh hơn text.
+**Tip 3: Screenshot mọi thứ** — App chạy, API docs, test output, CI/CD green checks. Bằng chứng hình ảnh mạnh hơn text.
 
 **Tip 4: Git history đều đặn** — Commit hàng ngày, message rõ ràng. 50 commits trong 4 tuần tốt hơn 3 commits ngày cuối.
 
