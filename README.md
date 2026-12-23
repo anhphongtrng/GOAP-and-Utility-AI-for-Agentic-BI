@@ -102,7 +102,8 @@ tests/               pytest suite
 scripts/             Hook ghi log AI + installer
 docs/
   guide/             Technical Guidebook (nguồn của bản online)
-  architecture_diagram.md
+  architecture.md     Trách nhiệm các thành phần
+  diagrams/           Architecture, Container, Component và các sơ đồ khác
 eval/                Kết quả evaluation
 presentation/        Slide và video Demo Day
 .claude/ .codex/ .cursor/ .gemini/ .agents/ .github/hooks/
@@ -139,7 +140,7 @@ bằng bất kỳ markdown viewer nào.
 |---|---|---|---|
 | 1 | Source code | `src/` | Khung sẵn |
 | 2 | README | copy `README_boilerplate.md` thành `README.md` | Khung sẵn |
-| 3 | Architecture diagram | `docs/architecture_diagram.md` | Khung sẵn |
+| 3 | Architecture diagram | `docs/diagrams/architecture.md` | Sơ đồ thiết kế |
 | 4 | AI logs | LangSmith (3 biến môi trường) + auto AI usage logging | Cấu hình sẵn |
 | 5 | Live URL | deploy lên Render/Vercel | CI/CD sẵn |
 | 6 | Video demo | `presentation/` | Đội tự làm |
