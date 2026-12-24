@@ -105,7 +105,7 @@ Mọi hành động truy vấn dữ liệu đều phát `SemanticQuery` hợp l�
 | 1 | `QueryMetricSlice(fact, metrics, dims, filters)` | Truy vấn (MQ) | `intent_parsed == true`; `slice_key ∉ queried_slices ∪ failed_slices`; `queries_remaining >= 1`; tổ hợp hợp lệ theo Semantic Catalog. | Thêm `slice_key` vào `queried_slices`; `queries_remaining -= 1`. | `1.0` *(+`0.2` mỗi bảng Dimension JOIN)* |
 | 2 | `ExtractTopEntity(source_slice, dimension, rank_metric, target_key)` | Cục bộ (0 query) | `source_slice ∈ queried_slices`; `source_slice ∉ empty_slices`; `target_key ∉ resolved_entities`. | Đặt `resolved_entities[target_key] = <resolved>`. | `0.1` |
 | 3 | `QueryPriorPeriod(fact, metrics, prior_period, entity_key=None, base_filters=[])` | Truy vấn (MQ) | Nếu có `entity_key` thì `entity_key ∈ resolved_entities`; `prior_slice ∉ queried_slices ∪ failed_slices`; `queries_remaining >= 1`. | Thêm `prior_slice` vào `queried_slices`; `queries_remaining -= 1`. | `1.0` |
-| 4 | `ComputeDerivedKPI(kpi_name, curr_slice, prior_slice=None)` | Cục bộ (0 query) | `curr_slice ∈ queried_slices`; nếu `kpi_name == "revenue_growth"` thì `prior_slice ∈ queried_slices`; `kpi_key ∉ computed_kpis`. | Thêm `kpi_key` vào `computed_kpis` (kèm `kpi_status` khi thực thi thật). | `0.1` |
+| 4 | `ComputeDerivedKPI(kpi_name, curr_slice, prior_slice=None)` | Cục bộ (0 query, dùng `KPICalculator` của Semantic Layer) | `curr_slice ∈ queried_slices`; nếu `kpi_name == "revenue_growth"` thì `prior_slice ∈ queried_slices`; `kpi_key ∉ computed_kpis`. | Thêm `kpi_key` vào `computed_kpis` (kèm `kpi_status` khi thực thi thật). | `0.1` |
 | 5 | `DrillDownDimension(fact, metric, dimension, period, filters=[])` | Truy vấn (MQ) | `intent_parsed == true`; `dimension ∉ diagnostic_dimensions_checked`; `dimension` tương thích `fact`; `queries_remaining >= 1`. | Thêm `slice_key` vào `queried_slices`; thêm `dimension` vào `diagnostic_dimensions_checked`; `queries_remaining -= 1`. | `1.2` |
 | 6 | `HandleAmbiguity(strategy)` *(strategy: `"clarify"` \| `"assume_latest_period"`)* | Cục bộ (0 query) | `ambiguous_question == true`; `clarification_handled == false`. | `clarification_handled = true`; `ambiguous_question = false`. | `0.2` |
 | 7 | `VerifyAndSynthesizeReport(required_slices, required_kpis)` | Cục bộ + 1 LLM | Mọi `required_slices` thuộc `queried_slices` (hoặc `empty_slices` khi `allow_partial_on_missing_data == true`); mọi `required_kpis` thuộc `computed_kpis`; `ambiguous_question == false`. | `evidence_verified = true`; `report_ready = true`. | `0.5` |
@@ -280,7 +280,7 @@ Với $\sum w_i = 1.0$, điểm tổng $U(c, s) \in [0, 1]$.
   },
   "queries_remaining": 3,
   "selected_candidate_id": "cand_breakdown_item_category",
-  "selected_reason": "Điểm tổng cao nhất (0.865): liên quan trực tiếp đến doanh thu, chưa kiểm tra chiều item_category và chỉ tốn 1/3 truy vấn còn lại.",
+  "selected_reason": "Điểm tổng cao nhất (0.8992): liên quan trực tiếp đến doanh thu, chưa kiểm tra chiều item_category và chỉ tốn 1/3 truy vấn còn lại.",
   "candidates": [
     {
       "candidate_id": "cand_breakdown_item_category",

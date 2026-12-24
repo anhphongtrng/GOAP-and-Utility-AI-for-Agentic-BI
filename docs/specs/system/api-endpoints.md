@@ -29,11 +29,14 @@ Ví dụ request
 ```json
 {
   "question": "Doanh thu theo nhóm vật phẩm tháng 11/2025 là bao nhiêu?",
-  "agent_version": "v1"
+  "agent_version": "v1",
+  "budget_override": {
+    "max_queries": 3
+  }
 }
 ```
 
-`agent_version` nhận `v1`, `v2` hoặc `v3`. API kiểm tra câu hỏi không rỗng, độ dài theo cấu hình và quyền dữ liệu. Khi hợp lệ, lưu phiên và yêu cầu phát `AnalysisRequested` bằng cơ chế có thể phục hồi.
+`agent_version` nhận `v1`, `v2` hoặc `v3`. Trường `budget_override` là **tùy chọn** (phục vụ câu hỏi phân tích mở / chẩn đoán và Evaluation Runner); chỉ được phép siết nhỏ hơn hoặc bằng trần mặc định phía server (`1 <= max_queries <= 8`, `1 <= max_plan_steps <= 15`, `5 <= session_timeout_seconds <= 90`), vượt trần trả `422`. API kiểm tra câu hỏi không rỗng, độ dài theo cấu hình và quyền dữ liệu. Khi hợp lệ, lưu phiên và yêu cầu phát `AnalysisRequested` bằng cơ chế có thể phục hồi.
 
 Phản hồi dự kiến `202 Accepted`
 
@@ -56,11 +59,16 @@ Ví dụ báo cáo
 
 ```json
 {
-  "analysis_id": "a001",
+  "analysis_id": "11111111-2222-4333-8444-555555555555",
   "status": "COMPLETED",
-  "answer": "Nhóm Weapon có doanh thu 150.000 đơn vị tiền game.",
+  "answer": "Nhóm Weapon có doanh thu 150.000 đơn vị tiền game trong tháng 11/2025.",
   "evidence": [
-    {"query_id": "q001", "measure": "total_revenue", "month": "2025-11"}
+    {
+      "query_id": "99999999-8888-4777-8666-555555555555",
+      "metric": "total_revenue",
+      "reported_value": 150000.0,
+      "filters": {"month": "2025-11", "item_category": "Weapon"}
+    }
   ],
   "limitations": []
 }

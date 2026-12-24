@@ -76,7 +76,7 @@ Các ngưỡng dưới đây là **mục tiêu nghiệm thu đề xuất**, chư
 
 | Tiêu chí | Ngưỡng hoặc điều kiện đề xuất | Lý do |
 |---|---|---|
-| Chức năng | 6 nhóm câu hỏi ở mục 3 có ca kiểm thử; giao diện hiển thị báo cáo, bằng chứng và trace | Bao phủ luồng sử dụng và các trường hợp khó. |
+| Chức năng | 7 nhóm câu hỏi ở mục 3 có ca kiểm thử; giao diện hiển thị báo cáo, bằng chứng và trace | Bao phủ luồng sử dụng và các trường hợp khó. |
 | Tính đúng của Semantic Layer | 100% fixture đối chiếu SQL độc lập khớp; KPI chia 0 trả trạng thái rõ ràng | Sai số liệu nền sẽ làm sai mọi phiên bản Agent. |
 | Chất lượng Agent | Mục tiêu ≥ 85% câu trả lời đúng trên bộ đánh giá cuối; báo cáo riêng từng phiên bản và nhóm câu hỏi | Mốc khởi đầu đủ để phát hiện lỗi đáng kể, cần hiệu chỉnh theo độ khó bộ câu hỏi. |
 | Bằng chứng | 100% kết luận định lượng được kiểm tra có query ID hợp lệ và số liệu khớp trong dung sai đã chốt | Giúp truy vết và phát hiện số liệu bị bịa. |

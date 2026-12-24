@@ -51,7 +51,9 @@ Các KPI được tính an toàn (tại SQL với `NULLIF` hoặc tại `ResultF
 | `revenue_growth` | `transactions` | `(curr_revenue - prev_revenue) / prev_revenue` | `prev_revenue = 0` hoặc thiếu dữ liệu kỳ trước | `value: null`, `status: "UNDEFINED_ZERO_PRIOR_PERIOD"` hoặc `"UNDEFINED_MISSING_PRIOR_PERIOD"` |
 
 ### Quy ước tính `revenue_growth`
-- `revenue_growth` là KPI so sánh giữa 2 kỳ (`current_period` và `prior_period`) trên cùng tập bộ lọc chiều (ví dụ cùng `item_category` hoặc toàn hệ thống).
+- Semantic Layer sở hữu đầy đủ cả **4 KPI**, trong đó `revenue_growth` là KPI so sánh giữa 2 kỳ (`current` và `prior`) trên cùng tập bộ lọc chiều (ví dụ cùng `item_category` hoặc toàn hệ thống), hỗ trợ 2 cách thực thi dùng chung một công thức `KPICalculator`:
+  1. **Trong một `SemanticQuery` đơn:** truyền trường tùy chọn `period_comparison` (`{"dimension": "month" | "date", "current": "2025-11", "prior": "2025-10"}`) khi cả 2 kỳ đã biết trước (phù hợp câu so sánh thời gian trực tiếp).
+  2. **Đa bước qua `ComputeDerivedKPI`:** khi kỳ trước phụ thuộc thực thể trung gian từ truy vấn đầu (vd tìm nhóm đứng đầu tháng 11 rồi mới truy vấn tháng 10 của nhóm đó), Orchestrator gọi hàm chuẩn hóa `KPICalculator.revenue_growth(curr_revenue, prior_revenue)` dùng chung từ Semantic Layer.
 - Khi tính thành công: trả tỷ lệ thập phân (`status: "OK"`, ví dụ `0.25` tương đương `+25%`, `-1.0` tương đương `-100%`), giữ độ chính xác tối thiểu 4 chữ số thập phân.
 - `ResultFormatter` luôn đính kèm `curr_revenue` và `prev_revenue` trong metadata/row để `EvidenceVerifier` đối chiếu được đầy đủ tử số và mẫu số.
 
@@ -94,6 +96,7 @@ Các KPI được tính an toàn (tại SQL với `NULLIF` hoặc tại `ResultF
     {"field": "month", "op": "=", "value": "2025-11"},
     {"field": "player_group", "op": "IN", "value": ["whale", "casual"]}
   ],
+  "period_comparison": null,
   "order_by": [
     {"field": "total_revenue", "direction": "DESC"}
   ],
@@ -103,6 +106,7 @@ Các KPI được tính an toàn (tại SQL với `NULLIF` hoặc tại `ResultF
 
 Yêu cầu tối thiểu:
 - Phải có ít nhất 1 phần tử trong `measures` hoặc `kpis`.
+- Nếu `kpis` chứa `"revenue_growth"`, bắt buộc truyền `period_comparison` dạng `{"dimension": "month" | "date", "current": "<kỳ hiện tại>", "prior": "<kỳ trước>"}` (và không đặt bộ lọc trùng mâu thuẫn trên cùng `dimension` đó). Nếu thiếu `period_comparison`, `QueryValidator` từ chối với `INVALID_FILTER_VALUE`.
 - Trường trong `order_by` chỉ được trỏ tới tên đã khai báo trong `measures`, `kpis` hoặc `dimensions` của chính truy vấn đó; `direction` chỉ nhận `"ASC"` hoặc `"DESC"`.
 
 ### 6.2. Whitelist toán tử lọc (Filter Operators)

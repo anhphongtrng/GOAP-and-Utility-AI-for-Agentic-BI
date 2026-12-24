@@ -244,7 +244,7 @@ Lưu lịch sử quyết định theo thứ tự thời gian phục vụ màn h�
 | `trace_id` | `BIGSERIAL` | `PRIMARY KEY` | Khóa tăng dần hỗ trợ cursor pagination ổn định. |
 | `analysis_id` | `UUID` | `NOT NULL REFERENCES app.analysis_sessions(analysis_id) ON DELETE CASCADE` | Phiên liên quan. |
 | `step_index` | `INTEGER` | `NOT NULL CHECK (step_index >= 0)` | Thứ tự bước trong phiên. |
-| `event_type` | `TEXT` | `NOT NULL` | Loại sự kiện trace (vd: `INTENT_PARSED`, `UTILITY_SCORED`, `GOAP_PLANNED`, `GOAP_REPLANNED`, `TOOL_SELECTED`, `QUERY_DISPATCHED`, `QUERY_RECEIVED`, `BUDGET_CHECK`, `EVIDENCE_VERIFIED`, `REPORT_SYNTHESIZED`, `ERROR`). |
+| `event_type` | `TEXT` | `NOT NULL` | Loại sự kiện trace (vd: `INTENT_PARSED`, `UTILITY_SCORED`, `GOAP_PLANNED`, `GOAP_REPLANNED`, `REPLAN_LIMIT_REACHED`, `TOOL_SELECTED`, `QUERY_DISPATCHED`, `QUERY_DEDUPLICATED`, `QUERY_RECEIVED`, `BUDGET_CHECK`, `EVIDENCE_VERIFIED`, `REPORT_SYNTHESIZED`, `ERROR`). |
 | `payload` | `JSONB` | `NOT NULL` | Dữ liệu có cấu trúc (kế hoạch GOAP, điểm thành phần & lý do Utility AI, lý do replan, chi phí...). |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Thời điểm ghi trace (UTC). |
 

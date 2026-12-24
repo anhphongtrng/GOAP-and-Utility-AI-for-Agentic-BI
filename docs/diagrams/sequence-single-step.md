@@ -69,4 +69,4 @@ sequenceDiagram
 - V2/V3 có thể lập kế hoạch cho một hành động truy vấn. Với câu hỏi nhiều bước, vòng `QueryRequested` → `QueryCompleted` có thể lặp lại.
 - API cần kiểm tra quyền xem phiên khi đọc trạng thái, báo cáo và bằng chứng. Hợp đồng message và cơ chế phục hồi publish sẽ được đặc tả khi thiết kế messaging.
 
-Xem thêm [Architecture Diagram](architecture.md), [Container Diagram](container.md) và [Component Diagram](component.md).
+Xem thêm [Architecture Diagram](architecture_diagram.md), [Container Diagram](container.md) và [Component Diagram](component.md).

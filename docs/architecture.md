@@ -1,6 +1,6 @@
 # Kiến trúc Agentic BI
 
-Xem [Architecture Diagram tổng thể](diagrams/architecture.md) để theo dõi các kết nối giữa thành phần.
+Xem [Architecture Diagram tổng thể](diagrams/architecture_diagram.md) để theo dõi các kết nối giữa thành phần.
 
 ## 1. Trách nhiệm các thành phần
 

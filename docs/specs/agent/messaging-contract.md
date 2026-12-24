@@ -112,6 +112,16 @@ Phát khi Orchestrator đã kiểm tra ngân sách (`BudgetController`), cấp `
             }
           }
         },
+        "period_comparison": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["dimension", "current", "prior"],
+          "properties": {
+            "dimension": { "type": "string", "enum": ["month", "date"] },
+            "current": { "type": "string", "minLength": 1 },
+            "prior": { "type": "string", "minLength": 1 }
+          }
+        },
         "order_by": {
           "type": "array",
           "items": {
@@ -468,6 +478,7 @@ Khi Outbox Relay publish message lên RabbitMQ, ngoài JSON body (chứa toàn b
       "kpis": [],
       "dimensions": ["item_category"],
       "filters": [{"field": "month", "op": "=", "value": "2025-11"}],
+      "period_comparison": null,
       "order_by": [{"field": "total_revenue", "direction": "DESC"}],
       "limit": 100
     },

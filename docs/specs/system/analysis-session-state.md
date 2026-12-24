@@ -57,7 +57,7 @@ Trong lúc chờ `QueryCompleted` hoặc xử lý retry, phiên vẫn là `RUNNI
 | `agent_state` | Mục tiêu, bằng chứng đã có và tiến độ xử lý chung cho V1/V2/V3. |
 | `world_state` | Các dữ kiện GOAP dùng khi lập kế hoạch ở V2/V3. V1 không cần trường này. |
 | `query_ids` | Các truy vấn thuộc phiên và trạng thái của từng truy vấn. |
-| `budget_usage` | Số truy vấn, lần gọi LLM, bước lập kế hoạch, thời gian và chi phí đã dùng. | f
+| `budget_usage` | Số truy vấn, lần gọi LLM, bước lập kế hoạch, thời gian và chi phí đã dùng. |
 | `report` | Báo cáo và tham chiếu `query_id`; có thể rỗng khi chưa kết thúc. |
 | `error_code`, `error_message` | Mã lỗi và lý do đã lọc dữ liệu nhạy cảm. |
 | `state_version` | Phiên bản bản ghi để kiểm soát cập nhật đồng thời. |
