@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi và nguyên tắc thiết kế
 
-Tài liệu này chuẩn hóa toàn bộ mã lỗi nội bộ dùng chung cho **Analysis API**, **Agent Orchestrator**, **Query Worker**, **Semantic Layer** và **LLM Adapter**, đồng bộ với [hợp đồng API](api-endpoints.md), [Semantic Layer Catalog](semantic-catalog.md), [Messaging Contract](messaging-contract.md) và [GOAP & Utility AI](goap-utility-design.md).
+Tài liệu này chuẩn hóa toàn bộ mã lỗi nội bộ dùng chung cho **Analysis API**, **Agent Orchestrator**, **Query Worker**, **Semantic Layer** và **LLM Adapter**, đồng bộ với [hợp đồng API](api-endpoints.md), [Semantic Layer Catalog](../data-layer/semantic-catalog.md), [Messaging Contract](../agent/messaging-contract.md) và [GOAP & Utility AI](../agent/goap-utility-design.md).
 
 Các nguyên tắc bắt buộc:
 - **Phân loại rạch ròi `RETRYABLE` vs `NON_RETRYABLE`:** Lỗi tạm thời do hạ tầng mới được retry trong giới hạn ngân sách và `deadline_at`; lỗi dữ liệu, sai schema, vi phạm whitelist, thiếu quyền hay hết ngân sách bị từ chối ngay.

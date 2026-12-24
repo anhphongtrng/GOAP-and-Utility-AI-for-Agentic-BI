@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi và nguyên tắc thiết kế
 
-Tài liệu này định nghĩa hợp đồng cơ sở dữ liệu PostgreSQL (phiên bản 15+) cho toàn bộ hệ thống Agentic BI (dùng chung cho V1, V2 và V3), căn cứ theo [phạm vi đề tài](../project-scope.md), [trạng thái phiên](analysis-session-state.md) và [hợp đồng API](api-endpoints.md).
+Tài liệu này định nghĩa hợp đồng cơ sở dữ liệu PostgreSQL (phiên bản 15+) cho toàn bộ hệ thống Agentic BI (dùng chung cho V1, V2 và V3), căn cứ theo [phạm vi đề tài](../../project-scope.md), [trạng thái phiên](../system/analysis-session-state.md) và [hợp đồng API](../system/api-endpoints.md).
 
 Các nguyên tắc cốt lõi:
 - **Tách namespace theo trách nhiệm:** Schema `rpg` chứa dữ liệu nghiệp vụ BI; schema `app` chứa trạng thái phiên, truy vấn, trace, outbox và idempotency.
@@ -193,7 +193,7 @@ Quy mô mục tiêu cho bộ `benchmark`: **10.000 `players`**, **100–200 `ite
 
 ### 4.1. `app.analysis_sessions`
 
-Lưu vòng đời phiên phân tích theo [đặc tả trạng thái phiên](analysis-session-state.md).
+Lưu vòng đời phiên phân tích theo [đặc tả trạng thái phiên](../system/analysis-session-state.md).
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
 |---|---|---|---|
@@ -280,7 +280,7 @@ Triển khai mẫu **Transactional Outbox**: ghi trạng thái nghiệp vụ và
 
 ### 4.6. `app.idempotency_keys`
 
-Hỗ trợ header `Idempotency-Key` cho `POST /api/v1/analyses` theo [đặc tả API](api-endpoints.md).
+Hỗ trợ header `Idempotency-Key` cho `POST /api/v1/analyses` theo [đặc tả API](../system/api-endpoints.md).
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
 |---|---|---|---|
@@ -416,7 +416,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE migrator IN SCHEMA app
    ```
    Nếu `rowcount == 0`, bỏ qua hoặc đọc lại trạng thái mới nhất (ngăn ghi đè kết quả muộn lên phiên đã kết thúc).
 2. **Chính sách lưu trữ (Retention):**
-   - `app.analysis_sessions` (cascade sang `analysis_queries`, `analysis_traces`): lưu tối thiểu **30 ngày** theo mục 10.2 của [phạm vi đề tài](../project-scope.md).
+   - `app.analysis_sessions` (cascade sang `analysis_queries`, `analysis_traces`): lưu tối thiểu **30 ngày** theo mục 10.2 của [phạm vi đề tài](../../project-scope.md).
    - `app.outbox_events` đã `PUBLISHED`, `app.processed_messages` và `app.idempotency_keys` quá hạn: dọn định kỳ bằng job bảo trì.
 3. **Kiểm thử bắt buộc (`@pytest.mark.integration` & `@pytest.mark.security`):**
    - Chạy migration sạch từ đầu (`alembic upgrade head`) và kiểm tra rollback (`downgrade`).

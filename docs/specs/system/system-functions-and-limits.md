@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi
 
-Agentic BI tiếp nhận câu hỏi tiếng Việt về dữ liệu RPG giả lập, truy vấn qua Semantic Layer và trả báo cáo có bằng chứng. V1/V2/V3 dùng chung dữ liệu, công cụ và cơ chế kiểm soát. Xem [phạm vi đề tài](../project-scope.md) và [trạng thái phiên](analysis-session-state.md).
+Agentic BI tiếp nhận câu hỏi tiếng Việt về dữ liệu RPG giả lập, truy vấn qua Semantic Layer và trả báo cáo có bằng chứng. V1/V2/V3 dùng chung dữ liệu, công cụ và cơ chế kiểm soát. Xem [phạm vi đề tài](../../project-scope.md) và [trạng thái phiên](analysis-session-state.md).
 
 ## 2. Chức năng tối thiểu
 
@@ -46,7 +46,7 @@ Các giá trị khởi đầu cần được kiểm chứng bằng test và benc
 - Không gửi secrets hoặc dữ liệu ngoài quyền truy cập đến LLM. Kiểm tra đầu ra LLM theo schema và coi câu hỏi, dữ liệu trả về là nội dung không đáng tin cậy.
 - Tách quyền đọc BI khỏi quyền ghi trạng thái và migration. Không public PostgreSQL hoặc RabbitMQ Management UI.
 - Ghi log theo `analysis_id`, `query_id`, `message_id`, loại lỗi, độ trễ và số lần thử. Lọc secrets khỏi log.
-- Mục tiêu tải, độ trễ và phục hồi được ghi ở mục 10 của [phạm vi đề tài](../project-scope.md). Năng lực thực tế cần được đo trên hạ tầng triển khai.
+- Mục tiêu tải, độ trễ và phục hồi được ghi ở mục 10 của [phạm vi đề tài](../../project-scope.md). Năng lực thực tế cần được đo trên hạ tầng triển khai.
 
 ## 6. Ngoài phạm vi
 

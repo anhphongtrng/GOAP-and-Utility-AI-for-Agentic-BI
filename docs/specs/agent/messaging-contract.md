@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi và quy tắc phiên bản (`schema_version`)
 
-Tài liệu này định nghĩa hợp đồng sự kiện bất đồng bộ qua RabbitMQ giữa **Analysis API**, **Agent Orchestrator** và **Query Worker**, đồng bộ với [trạng thái phiên](analysis-session-state.md), [Database Schema](database-schema.md), [Semantic Layer Catalog](semantic-catalog.md) và [luồng xử lý lỗi/retry](../diagrams/sequence-error-retry.md).
+Tài liệu này định nghĩa hợp đồng sự kiện bất đồng bộ qua RabbitMQ giữa **Analysis API**, **Agent Orchestrator** và **Query Worker**, đồng bộ với [trạng thái phiên](../system/analysis-session-state.md), [Database Schema](../data-layer/database-schema.md), [Semantic Layer Catalog](../data-layer/semantic-catalog.md) và [luồng xử lý lỗi/retry](../../diagrams/sequence-error-retry.md).
 
 ### Quy tắc `schema_version`
 - Định dạng: `MAJOR.MINOR` (phiên bản khởi đầu: `"1.0"`).
@@ -571,7 +571,7 @@ Hệ thống tách biệt rõ **2 loại lỗi** để không gây vòng lặp r
 ## 7. Abstraction `QueryDispatcher` & Kiểm thử bắt buộc
 
 ### 7.1. Bọc giao tiếp sau `QueryDispatcher`
-Theo [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md), lớp gọi messaging được bọc sau interface `QueryDispatcher` với 2 bản triển khai:
+Theo [PROJECT_CONTEXT.md](../../../PROJECT_CONTEXT.md), lớp gọi messaging được bọc sau interface `QueryDispatcher` với 2 bản triển khai:
 - `DirectDispatcher`: thực thi trong tiến trình (in-memory) dùng cho `@pytest.mark.unit` chạy nhanh không cần RabbitMQ, vẫn validate đúng `EventEnvelope` và 6 Payload Schema.
 - `RabbitMQDispatcher`: dùng Outbox Relay + RabbitMQ thật cho runtime, `@pytest.mark.integration`, `@pytest.mark.failure` và `@pytest.mark.e2e`.
 

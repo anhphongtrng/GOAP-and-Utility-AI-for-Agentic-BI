@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi và vai trò trong V1 / V2 / V3
 
-Tài liệu này định nghĩa thiết kế thuật toán cho **GOAP Planner** (dùng ở **V2** và **V3**) và **Utility AI** (dùng ở **V3**), đồng bộ với [kiến trúc hệ thống](../architecture.md), [sơ đồ lớp sơ bộ](../diagrams/code.md), [Semantic Layer Catalog](semantic-catalog.md) và [trạng thái phiên](analysis-session-state.md).
+Tài liệu này định nghĩa thiết kế thuật toán cho **GOAP Planner** (dùng ở **V2** và **V3**) và **Utility AI** (dùng ở **V3**), đồng bộ với [kiến trúc hệ thống](../../architecture.md), [sơ đồ lớp sơ bộ](../../diagrams/code.md), [Semantic Layer Catalog](../data-layer/semantic-catalog.md) và [trạng thái phiên](../system/analysis-session-state.md).
 
 Ranh giới giữa ba phiên bản Agent:
 - **V1 (LLM thuần):** Không dùng GOAP, không dùng Utility AI.
@@ -98,7 +98,7 @@ Ví dụ: `transactions|total_revenue|item_category|month=2025-11`.
 
 ### 2.4. Tập Parameterized Actions (7 hành động chuẩn)
 
-Mọi hành động truy vấn dữ liệu đều phát `SemanticQuery` hợp lệ theo [Semantic Layer Catalog](semantic-catalog.md) (Single-Fact-Per-Query, không sinh SQL tùy ý).
+Mọi hành động truy vấn dữ liệu đều phát `SemanticQuery` hợp lệ theo [Semantic Layer Catalog](../data-layer/semantic-catalog.md) (Single-Fact-Per-Query, không sinh SQL tùy ý).
 
 | # | Tên Action & Tham số | Loại | Preconditions (`is_applicable`) | Effects (mô phỏng kế hoạch) | Cost khởi đầu |
 |---|---|---|---|---|---|
@@ -151,7 +151,7 @@ $$f(n) = g(n) + h(n)$$
 | `max_expanded_nodes` | `256` nodes | Chặn bùng nổ tổ hợp tìm kiếm; chạm ngưỡng trả `PLANNER_LIMIT_EXCEEDED`. |
 | `planner_timeout_ms` | `500` ms | Thời gian tối đa cho 1 lần gọi `GOAPPlanner.plan()`. |
 | `max_replan_count` | `3` lần / phiên | Chống vòng lặp lập kế hoạch lại vô hạn trong một phiên. |
-| `max_plan_steps` | `15` bước / phiên | Tổng số bước lập kế hoạch & thực thi tối đa theo [giới hạn hệ thống](system-functions-and-limits.md). |
+| `max_plan_steps` | `15` bước / phiên | Tổng số bước lập kế hoạch & thực thi tối đa theo [giới hạn hệ thống](../system/system-functions-and-limits.md). |
 
 #### Kiểu trả về `PlanResult`
 - `status`: `"FOUND"` | `"NO_PLAN_FOUND"` | `"PLANNER_LIMIT_EXCEEDED"`.

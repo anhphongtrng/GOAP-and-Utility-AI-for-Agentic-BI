@@ -93,4 +93,4 @@ Người dùng hỏi doanh thu theo nhóm vật phẩm tháng 11 tăng bao nhiê
 - Kiểm thử message trùng, kết quả đến muộn, timeout, hết ngân sách và Orchestrator dừng giữa phiên.
 - Kiểm thử không mất yêu cầu hoặc sự kiện khi lưu thành công nhưng publish thất bại.
 
-Xem thêm [luồng nhiều bước](../diagrams/sequence-multi-step.md), [xử lý lỗi](../diagrams/sequence-error-retry.md) và [kiến trúc](../architecture.md).
+Xem thêm [luồng nhiều bước](../../diagrams/sequence-multi-step.md), [xử lý lỗi](../../diagrams/sequence-error-retry.md) và [kiến trúc](../../architecture.md).
