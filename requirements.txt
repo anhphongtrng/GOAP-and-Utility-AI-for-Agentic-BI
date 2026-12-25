@@ -240,3 +240,32 @@ xxhash==4.1.0
     #   langsmith
 zstandard==0.26.0
     # via langsmith
+
+
+# Database (PostgreSQL + Migrations) & Messaging (RabbitMQ)
+aio-pika==10.2.7
+    # via -r requirements.in
+aiormq==7.2.7
+    # via aio-pika
+alembic==1.20.1
+    # via -r requirements.in
+asyncpg==0.32.0
+    # via -r requirements.in
+greenlet==3.5.6
+    # via -r requirements.in
+mako==1.4.3
+    # via alembic
+markupsafe==3.0.4
+    # via mako
+multidict==7.3.0
+    # via yarl
+pamqp==6.0.0
+    # via aiormq
+propcache==0.5.4
+    # via yarl
+psycopg2-binary==2.9.13
+    # via -r requirements.in
+sqlalchemy==2.1.10
+    # via -r requirements.in
+yarl==1.25.1
+    # via aio-pika
