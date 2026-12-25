@@ -4,10 +4,10 @@
 
 Tài liệu này định nghĩa hợp đồng cơ sở dữ liệu PostgreSQL (phiên bản 15+) cho toàn bộ hệ thống Agentic BI (dùng chung cho V1, V2 và V3), căn cứ theo [phạm vi đề tài](../../project-scope.md), [trạng thái phiên](../system/analysis-session-state.md) và [hợp đồng API](../system/api-endpoints.md).
 
-Các nguyên tắc cốt lõi:
+Các nguyên tắc thiết kế:
 - **Tách namespace theo trách nhiệm:** Schema `rpg` chứa dữ liệu nghiệp vụ BI; schema `app` chứa trạng thái phiên, truy vấn, trace, outbox và idempotency.
-- **Tách quyền tối thiểu (Least Privilege):** Tài khoản truy vấn BI (`bi_readonly`) chỉ có quyền `SELECT` trên schema `rpg`, hoàn toàn không nhìn thấy schema `app` và không thể ghi dữ liệu.
-- **Chính xác số liệu tài chính:** Dùng `NUMERIC` (không dùng `FLOAT`/`DOUBLE PRECISION`) cho giá và doanh thu để tránh sai số làm tròn.
+- **Tách quyền tối thiểu (Least Privilege):** Tài khoản truy vấn BI (`bi_readonly`) chỉ có quyền `SELECT` trên schema `rpg`, không có quyền truy cập schema `app` và không có quyền ghi dữ liệu.
+- **Chính xác số liệu tài chính:** Dùng `NUMERIC` thay cho `FLOAT`/`DOUBLE PRECISION` cho giá và doanh thu để tránh sai số làm tròn.
 - **Nhất quán bất đồng bộ:** Dùng `state_version` cho optimistic locking, bảng `outbox_events` cho Transactional Outbox và `processed_messages` cho consumer idempotency.
 - **Thời gian chuẩn UTC:** Mọi cột thời điểm dùng `TIMESTAMPTZ`.
 
@@ -140,25 +140,25 @@ erDiagram
 
 ## 3. Schema `rpg` — Dữ liệu nghiệp vụ game RPG giả lập
 
-Quy mô mục tiêu cho bộ `benchmark`: **10.000 `players`**, **100–200 `items`**, **100.000 `transactions`**, **200.000 `sessions`** (sinh tái lập bằng seed cố định).
+Quy mô mục tiêu cho bộ `benchmark`: 10.000 `players`, 100–200 `items`, 100.000 `transactions`, 200.000 `sessions` (sinh tái lập bằng seed cố định). Quy mô dữ liệu giả lập có thể điều chỉnh theo môi trường nhưng cần tuân thủ các ràng buộc dưới đây và các quy tắc tại mục 3.5.
 
 ### 3.1. `rpg.players`
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
 |---|---|---|---|
 | `player_id` | `TEXT` | `PRIMARY KEY` | Định danh người chơi (vd: `p1`, `p00001`). |
-| `player_group` | `TEXT` | `NOT NULL` | Dimension `player_group` (vd: `whale`, `casual`, `new`). |
+| `player_group` | `TEXT` | `NOT NULL CHECK (player_group IN ('whale', 'casual', 'new'))` | Dimension `player_group`, đồng bộ với `player_level`, `created_at` và hành vi chi tiêu (xem mục 3.5). |
 | `player_level` | `INTEGER` | `NOT NULL CHECK (player_level >= 1)` | Dimension `player_level`. |
-| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Thời điểm tạo tài khoản giả lập (UTC). |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Thời điểm tạo tài khoản giả lập (UTC). Giao dịch và phiên chơi của người chơi phát sinh từ thời điểm này trở về sau. |
 
 ### 3.2. `rpg.items`
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ghi chú |
 |---|---|---|---|
 | `item_id` | `TEXT` | `PRIMARY KEY` | Định danh vật phẩm (vd: `item-sword`). |
-| `item_name` | `TEXT` | `NOT NULL` | Tên hiển thị của vật phẩm. |
-| `item_category` | `TEXT` | `NOT NULL` | Dimension `item_category` (vd: `Weapon`, `Armor`, `Consumable`). |
-| `price` | `NUMERIC(12, 2)` | `NOT NULL CHECK (price >= 0)` | Đơn giá vật phẩm. |
+| `item_name` | `TEXT` | `NOT NULL CHECK (length(trim(item_name)) > 0)` | Tên hiển thị của vật phẩm. |
+| `item_category` | `TEXT` | `NOT NULL CHECK (length(trim(item_category)) > 0)` | Dimension `item_category` (nhóm cốt lõi: `Weapon`, `Armor`, `Consumable`). |
+| `price` | `NUMERIC(12, 2)` | `NOT NULL CHECK (price > 0)` | Đơn giá vật phẩm bán trong cửa hàng. |
 
 ### 3.3. `rpg.transactions`
 
@@ -168,13 +168,17 @@ Quy mô mục tiêu cho bộ `benchmark`: **10.000 `players`**, **100–200 `ite
 | `player_id` | `TEXT` | `NOT NULL REFERENCES rpg.players(player_id)` | Khóa ngoại người mua. |
 | `item_id` | `TEXT` | `NOT NULL REFERENCES rpg.items(item_id)` | Khóa ngoại vật phẩm. |
 | `tx_date` | `DATE` | `NOT NULL` | Ánh xạ sang Dimension `date` trong Semantic Layer. |
-| `month` | `CHAR(7)` | `NOT NULL CHECK (month ~ '^[0-9]{4}-[0-9]{2}$')` | Ánh xạ sang Dimension `month` (`YYYY-MM`), đồng bộ với `tx_date`. |
+| `month` | `CHAR(7)` | `NOT NULL CHECK (month ~ '^[0-9]{4}-[0-9]{2}$')` | Ánh xạ sang Dimension `month` (`YYYY-MM`), ràng buộc khớp với `tx_date`. |
 | `quantity` | `INTEGER` | `NOT NULL CHECK (quantity > 0)` | Số lượng vật phẩm mua. |
-| `total_amount` | `NUMERIC(14, 2)` | `NOT NULL CHECK (total_amount >= 0)` | Giá trị giao dịch. Chỉ cộng vào `total_revenue` khi `status = 'SUCCESS'`. |
+| `total_amount` | `NUMERIC(14, 2)` | `NOT NULL CHECK (total_amount >= 0)` | Giá trị giao dịch. Chỉ cộng vào `total_revenue` khi `status = 'SUCCESS'`. Trong dữ liệu giả lập, mặc định bằng `quantity * items.price`. |
 | `status` | `TEXT` | `NOT NULL CHECK (status IN ('SUCCESS', 'FAILED'))` | Trạng thái giao dịch. |
 | `created_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Thời điểm phát sinh giao dịch (UTC). |
 
-> **Lưu ý:** Dùng tên cột `tx_date` (và `session_date` ở bảng `sessions`) để tránh trùng từ khóa kiểu `DATE` trong SQL; Semantic Layer ánh xạ trong suốt Dimension `date` sang cột tương ứng của từng bảng fact.
+Ràng buộc nhất quán cấp bảng cho `rpg.transactions`:
+- `CHECK (month = lpad(EXTRACT(YEAR FROM tx_date)::int::text, 4, '0') || '-' || lpad(EXTRACT(MONTH FROM tx_date)::int::text, 2, '0'))` — đảm bảo `month` khớp với `tx_date` (dùng `EXTRACT` vì biểu thức này có tính immutable trên kiểu `DATE` trong PostgreSQL).
+- `CHECK (tx_date = (created_at AT TIME ZONE 'UTC')::date)` — đảm bảo `tx_date` khớp ngày UTC của `created_at`.
+
+> **Lưu ý:** Dùng tên cột `tx_date` (và `session_date` ở bảng `sessions`) để tránh trùng từ khóa kiểu `DATE` trong SQL; Semantic Layer ánh xạ Dimension `date` sang cột tương ứng của từng bảng fact.
 
 ### 3.4. `rpg.sessions`
 
@@ -183,9 +187,31 @@ Quy mô mục tiêu cho bộ `benchmark`: **10.000 `players`**, **100–200 `ite
 | `session_id` | `TEXT` | `PRIMARY KEY` | Định danh phiên chơi game. |
 | `player_id` | `TEXT` | `NOT NULL REFERENCES rpg.players(player_id)` | Khóa ngoại người chơi. |
 | `session_date` | `DATE` | `NOT NULL` | Ánh xạ sang Dimension `date` trong Semantic Layer. |
-| `month` | `CHAR(7)` | `NOT NULL CHECK (month ~ '^[0-9]{4}-[0-9]{2}$')` | Ánh xạ sang Dimension `month` (`YYYY-MM`), đồng bộ với `session_date`. |
-| `duration_seconds` | `INTEGER` | `NOT NULL CHECK (duration_seconds >= 0)` | Thời lượng phiên tính bằng giây (nguồn của `total_playtime`). |
+| `month` | `CHAR(7)` | `NOT NULL CHECK (month ~ '^[0-9]{4}-[0-9]{2}$')` | Ánh xạ sang Dimension `month` (`YYYY-MM`), ràng buộc khớp với `session_date`. |
+| `duration_seconds` | `INTEGER` | `NOT NULL CHECK (duration_seconds > 0 AND duration_seconds <= 86400)` | Thời lượng phiên tính bằng giây (nguồn của `total_playtime`), dương và không vượt quá 24 giờ mỗi phiên. |
 | `started_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT NOW()` | Thời điểm bắt đầu phiên chơi (UTC). |
+
+Ràng buộc nhất quán cấp bảng cho `rpg.sessions`:
+- `CHECK (month = lpad(EXTRACT(YEAR FROM session_date)::int::text, 4, '0') || '-' || lpad(EXTRACT(MONTH FROM session_date)::int::text, 2, '0'))` — đảm bảo `month` khớp với `session_date`.
+- `CHECK (session_date = (started_at AT TIME ZONE 'UTC')::date)` — đảm bảo `session_date` khớp ngày UTC của `started_at`.
+
+### 3.5. Quy tắc hợp lý cho dữ liệu giả lập
+
+Do `CHECK` constraint của PostgreSQL không kiểm tra quan hệ liên bảng, Synthetic Data Generator và bộ kiểm thử dữ liệu cần tuân thủ các quy tắc sau:
+
+1. **Nhất quán thời gian:**
+   - Giao dịch và phiên chơi phát sinh từ thời điểm tạo tài khoản trở về sau: `transactions.created_at >= players.created_at` và `sessions.started_at >= players.created_at`.
+   - Tổng `duration_seconds` của một người chơi trong cùng một ngày `session_date` không vượt quá `86.400` giây (24 giờ); thời lượng mỗi phiên nằm trong khoảng `300..14.400` giây (5 phút – 4 giờ).
+2. **Nhất quán giá trị và phân nhóm người chơi:**
+   - `transactions.total_amount = quantity * items.price`; nếu áp dụng khuyến mãi thì cần khai báo rõ quy luật giảm giá.
+   - Nhãn `player_group` đồng bộ với `created_at`, `player_level` và hành vi (tỷ lệ cụ thể theo từng profile xem tại [benchmark-plan.md](../quality/benchmark-plan.md)):
+     - `whale` (~5% tổng người chơi): đăng ký sớm, level cao (`40–60`), đóng góp tỷ trọng doanh thu lớn (~45% trở lên theo phân phối lệch phải), tập trung mua vật phẩm giá cao.
+     - `casual` (~35%): đăng ký rải đều, level trung bình (`15–39`), nạp rải rác, chủ yếu mua `Consumable` hoặc vật phẩm giá thấp đến trung bình.
+     - `new` (~60%): đăng ký gần cuối dải thời gian dữ liệu, level thấp (`1–14`), đa số không có giao dịch `SUCCESS` (~70%), phiên chơi ngắn.
+   - Tỷ lệ giao dịch `FAILED` nằm trong khoảng 8%–10% tổng giao dịch, ngoại trừ giai đoạn có biến cố cài sẵn.
+3. **Phân phối dữ liệu và kịch bản kiểm thử BI:**
+   - Không dùng phân phối đều: cuối tuần có số phiên chơi và giao dịch cao hơn ngày thường; người chơi có `total_playtime` cao có xu hướng chi tiêu cao hơn (tương quan dương vừa phải).
+   - Cài sẵn xu hướng và biến cố tái lập bằng seed cố định theo [benchmark-plan.md](../quality/benchmark-plan.md) để phục vụ 7 nhóm câu hỏi BI (như suy giảm doanh thu tháng `2025-11` tập trung ở nhóm `Weapon` và `whale`, cùng kỳ thiếu dữ liệu hoặc chỉ có giao dịch `FAILED` để kiểm thử mẫu số `0`).
 
 ---
 
@@ -369,7 +395,7 @@ CREATE INDEX idx_idempotency_expires
 
 ## 6. Mô hình phân quyền Database (RBAC)
 
-Tách cứng 3 role PostgreSQL để giảm thiểu rủi ro nếu xảy ra lỗi truy vấn hoặc lỗi ứng dụng:
+Phân tách 3 role PostgreSQL theo phạm vi quyền để giới hạn ảnh hưởng khi xảy ra lỗi truy vấn hoặc lỗi ứng dụng:
 
 | Role | Phạm vi quyền | Thành phần sử dụng | Ràng buộc an toàn bổ sung |
 |---|---|---|---|
@@ -405,7 +431,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE migrator IN SCHEMA app
 
 ## 7. Quy tắc đồng thời, lưu trữ & kiểm thử
 
-1. **Chống cập nhật đè (Optimistic Locking):**
+1. **Chống cập nhật đè:**
    Mọi thay đổi trạng thái trên `app.analysis_sessions` phải thực hiện có điều kiện:
    ```sql
    UPDATE app.analysis_sessions
@@ -415,11 +441,12 @@ ALTER DEFAULT PRIVILEGES FOR ROLE migrator IN SCHEMA app
      AND status NOT IN ('COMPLETED', 'PARTIAL', 'FAILED');
    ```
    Nếu `rowcount == 0`, bỏ qua hoặc đọc lại trạng thái mới nhất (ngăn ghi đè kết quả muộn lên phiên đã kết thúc).
-2. **Chính sách lưu trữ (Retention):**
-   - `app.analysis_sessions` (cascade sang `analysis_queries`, `analysis_traces`): lưu tối thiểu **30 ngày** theo mục 10.2 của [phạm vi đề tài](../../project-scope.md).
+2. **Chính sách lưu trữ:**
+   - `app.analysis_sessions` (cascade sang `analysis_queries`, `analysis_traces`): lưu tối thiểu 30 ngày theo mục 10.2 của [phạm vi đề tài](../../project-scope.md).
    - `app.outbox_events` đã `PUBLISHED`, `app.processed_messages` và `app.idempotency_keys` quá hạn: dọn định kỳ bằng job bảo trì.
 3. **Kiểm thử bắt buộc (`@pytest.mark.integration` & `@pytest.mark.security`):**
-   - Chạy migration sạch từ đầu (`alembic upgrade head`) và kiểm tra rollback (`downgrade`).
-   - Nạp bộ dữ liệu mẫu `tests/fixtures/bi_sample.py` vào `rpg.*`, kiểm tra ràng buộc `CHECK` / `FK`.
+   - Chạy migration từ đầu (`alembic upgrade head`) và kiểm tra rollback (`downgrade`).
+   - Nạp bộ dữ liệu mẫu `tests/fixtures/bi_sample.py` vào `rpg.*`, kiểm tra ràng buộc `CHECK` / `FK` (bao gồm từ chối `month` lệch `tx_date`/`session_date`, `duration_seconds <= 0` hoặc `> 86400`, và `player_group` ngoài danh sách cho phép).
+   - Kiểm tra các bất biến dữ liệu trên bộ dữ liệu sinh bởi Synthetic Data Generator: `created_at`/`started_at >= players.created_at`, `total_amount = quantity * items.price`, tổng thời lượng chơi mỗi ngày `<= 86.400s`, phân phối Pareto theo `player_group` và kịch bản biến cố giữa các tháng.
    - Kiểm tra kết nối bằng `bi_readonly`: `SELECT` trên `rpg.*` thành công; `INSERT`/`UPDATE`/`DELETE` trên `rpg.*` và `SELECT` trên `app.analysis_sessions` bị PostgreSQL từ chối (`InsufficientPrivilege`).
-   - Kiểm tra `EXPLAIN ANALYZE` trên bộ dữ liệu `benchmark` (100k tx / 200k sessions) xác nhận truy vấn dùng đúng index và không bị `Seq Scan` chậm bất thường.
+   - Kiểm tra `EXPLAIN ANALYZE` trên bộ dữ liệu `benchmark` (100k tx / 200k sessions) xác nhận truy vấn dùng đúng index và không xuất hiện `Seq Scan` toàn bảng ngoài dự kiến.

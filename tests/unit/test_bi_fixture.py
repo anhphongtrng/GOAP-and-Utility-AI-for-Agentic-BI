@@ -6,6 +6,9 @@ Verifies referential integrity across all 4 RPG tables, all 5 Measures,
 
 from __future__ import annotations
 
+from collections import defaultdict
+from datetime import UTC, datetime
+
 import pytest
 
 from tests.fixtures.bi_sample import (
@@ -54,7 +57,7 @@ def _aggregate_transactions(
         for tx in SAMPLE_TRANSACTIONS
         if tx["status"] == "SUCCESS"
         and (month is None or tx["month"] == month)
-        and (date is None or tx["date"] == date)
+        and (date is None or tx["tx_date"] == date)
         and (item_category is None or ITEMS_BY_ID[tx["item_id"]]["item_category"] == item_category)
         and (player_group is None or PLAYERS_BY_ID[tx["player_id"]]["player_group"] == player_group)
         and (player_level is None or PLAYERS_BY_ID[tx["player_id"]]["player_level"] == player_level)
@@ -77,7 +80,7 @@ def _aggregate_sessions(
         s
         for s in SAMPLE_SESSIONS
         if (month is None or s["month"] == month)
-        and (date is None or s["date"] == date)
+        and (date is None or s["session_date"] == date)
         and (player_group is None or PLAYERS_BY_ID[s["player_id"]]["player_group"] == player_group)
         and (player_level is None or PLAYERS_BY_ID[s["player_id"]]["player_level"] == player_level)
     ]
@@ -86,15 +89,47 @@ def _aggregate_sessions(
     return total_playtime, session_count
 
 
+def _parse_utc(ts: str) -> datetime:
+    """Parse an ISO-8601 UTC timestamp ending in 'Z'."""
+    return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(UTC)
+
+
 def test_fixture_referential_integrity() -> None:
-    """Every transaction and session must reference valid players, items, and date/month prefixes."""
+    """Every row must satisfy FK, CHECK, temporal, and pricing invariants from database-schema.md."""
+    for player in SAMPLE_PLAYERS:
+        assert player["player_group"] in {"whale", "casual", "new"}
+        assert player["player_level"] >= 1
+        _parse_utc(player["created_at"])
+
+    for item in SAMPLE_ITEMS:
+        assert item["item_name"].strip() != ""
+        assert item["item_category"].strip() != ""
+        assert item["price"] > 0
+
     for tx in SAMPLE_TRANSACTIONS:
         assert tx["player_id"] in PLAYERS_BY_ID
         assert tx["item_id"] in ITEMS_BY_ID
-        assert tx["date"].startswith(tx["month"])
+        assert tx["tx_date"].startswith(tx["month"])
+        tx_ts = _parse_utc(tx["created_at"])
+        player_ts = _parse_utc(PLAYERS_BY_ID[tx["player_id"]]["created_at"])
+        assert tx_ts.date().isoformat() == tx["tx_date"]
+        assert tx_ts >= player_ts
+        assert tx["quantity"] > 0
+        expected_amount = tx["quantity"] * ITEMS_BY_ID[tx["item_id"]]["price"]
+        assert tx["total_amount"] == pytest.approx(expected_amount)
+
+    daily_playtime: dict[tuple[str, str], int] = defaultdict(int)
     for session in SAMPLE_SESSIONS:
         assert session["player_id"] in PLAYERS_BY_ID
-        assert session["date"].startswith(session["month"])
+        assert session["session_date"].startswith(session["month"])
+        session_ts = _parse_utc(session["started_at"])
+        player_ts = _parse_utc(PLAYERS_BY_ID[session["player_id"]]["created_at"])
+        assert session_ts.date().isoformat() == session["session_date"]
+        assert session_ts >= player_ts
+        assert 0 < session["duration_seconds"] <= 86400
+        daily_playtime[(session["player_id"], session["session_date"])] += session["duration_seconds"]
+
+    assert all(total <= 86400 for total in daily_playtime.values())
 
 
 def test_fixture_contains_success_and_failed_transactions() -> None:
