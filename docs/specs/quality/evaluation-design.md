@@ -18,8 +18,9 @@ Tài liệu này định nghĩa thiết kế đánh giá thực nghiệm giữa 
 
 | Tập dữ liệu | Vị trí lưu | Số lượng dự kiến | Mục đích | Trần chi phí LLM thật |
 |---|---|---:|---|---:|
-| Dev Set | `eval/datasets/dev_set.jsonl` | 14 câu (2 câu / nhóm) | Tinh chỉnh prompt, GOAP action costs và trọng số Utility AI. | 20 USD |
-| Final Test Set | `eval/datasets/final_test_set.jsonl` | 28 câu (4 câu / nhóm) | Đóng băng bằng git tag trước thực nghiệm; dùng để chạy lấy số liệu so sánh V1/V2/V3. | 80 USD |
+| Dev Set | `eval/datasets/dev_set.jsonl` | 18 câu (2–3 câu / nhóm) | Tinh chỉnh prompt, GOAP action costs và trọng số Utility AI. | 20 USD |
+| Final Test Set | `eval/datasets/final_test_set.jsonl` | 42 câu (6 câu × 7 nhóm) | Đóng băng bằng git tag trước thực nghiệm; dùng để chạy lấy số liệu so sánh V1/V2/V3. | 80 USD |
+| **Tổng cộng** | — | **60 câu** | Phủ đều 7 nhóm câu hỏi BI tiếng Việt (G1–G7). | **100 USD** |
 
 ### 2.2. Phân bổ 7 nhóm câu hỏi BI tiếng Việt
 
