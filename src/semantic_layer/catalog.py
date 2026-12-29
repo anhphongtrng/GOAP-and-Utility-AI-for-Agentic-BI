@@ -17,7 +17,6 @@ from typing import Literal
 FactTable = Literal["transactions", "sessions"]
 DimensionDataType = Literal["date", "month", "string", "integer"]
 FilterOperator = Literal["=", "!=", ">=", "<=", "IN", "BETWEEN"]
-KPIStatus = Literal["OK", "UNDEFINED_ZERO_DENOMINATOR", "UNDEFINED_ZERO_PRIOR_PERIOD", "UNDEFINED_MISSING_PRIOR_PERIOD"]
 
 # Giới hạn cứng phía server (theo docs/specs/data-layer/semantic-catalog.md mục 6.3)
 DEFAULT_LIMIT = 100  # Giới hạn mặc định cho số lượng bản ghi trả về
