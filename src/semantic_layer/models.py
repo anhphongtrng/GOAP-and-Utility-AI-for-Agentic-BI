@@ -13,9 +13,9 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.semantic_layer.catalog import DEFAULT_LIMIT, MAX_LIMIT, FactTable
 
@@ -44,6 +44,16 @@ class QueryFilter(BaseModel):
     field: str = Field(min_length=1)  # Tên dimension cần lọc (validator sẽ đối chiếu catalog)
     op: str = Field(min_length=1)  # Toán tử lọc (validator sẽ kiểm tra whitelist 6 toán tử)
     value: FilterValue  # Giá trị lọc (đơn hoặc list cho IN / BETWEEN)
+
+    @field_validator("value", mode="before")
+    @classmethod
+    def _reject_boolean_value(cls, raw_value: Any) -> Any:
+        """Chặn giá trị boolean trước khi Pydantic v2 tự ép kiểu `True -> 1` / `False -> 0`."""
+        if isinstance(raw_value, bool):
+            raise ValueError("Filter value must not be a boolean.")
+        if isinstance(raw_value, list) and any(isinstance(item, bool) for item in raw_value):
+            raise ValueError("Filter list values must not contain booleans.")
+        return raw_value
 
 
 # Thông tin so sánh 2 kỳ cho KPI revenue_growth ( tháng 2025-11 so với 2025-10)
