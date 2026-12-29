@@ -169,10 +169,7 @@ class ResultFormatter:
         truncated = len(raw_rows) > limit_applied
         effective_rows = raw_rows[:limit_applied]
 
-        formatted_rows = [
-            self._normalize_row(row, raw_output.query)
-            for row in effective_rows
-        ]
+        formatted_rows = [self._normalize_row(row, raw_output.query) for row in effective_rows]
         kpi_statuses = self._compute_kpi_statuses(formatted_rows, raw_output.query)
 
         metadata = QueryResultMetadata(
