@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-30T07:36:45.553660+00:00",
+  "max_p95_ms_threshold": 300.0,
+  "all_passed": true,
+  "queries": [
+    {
+      "case_id": "B0-Q1",
+      "description": "Tổng doanh thu & buyer theo item_category trong 1 tháng (2025-11)",
+      "fact_table": "transactions",
+      "runs": 5,
+      "p50_ms": 18.002,
+      "p95_ms": 18.106,
+      "min_ms": 17.545,
+      "max_ms": 18.109,
+      "indexes_used": [
+        "idx_tx_success_month_item"
+      ],
+      "fact_seq_scans": [],
+      "expect_index_scan": true,
+      "passed": true,
+      "sql": "SELECT\n    i.item_category AS item_category,\n    COALESCE(SUM(t.total_amount), 0) AS total_revenue,\n    COUNT(DISTINCT t.player_id) AS buyer_count\nFROM rpg.transactions t\nINNER JOIN rpg.items i ON i.item_id = t.item_id\nWHERE t.status = 'SUCCESS'\n  AND t.month = $1\nGROUP BY i.item_category\nORDER BY total_revenue DESC NULLS LAST\nLIMIT $2"
+    },
+    {
+      "case_id": "B0-Q2",
+      "description": "Doanh thu theo player_group và month trong 6 tháng (2025-07 đến 2025-12)",
+      "fact_table": "transactions",
+      "runs": 5,
+      "p50_ms": 24.522,
+      "p95_ms": 25.789,
+      "min_ms": 23.776,
+      "max_ms": 26.099,
+      "indexes_used": [],
+      "fact_seq_scans": [
+        "transactions"
+      ],
+      "expect_index_scan": false,
+      "passed": true,
+      "sql": "SELECT\n    p.player_group AS player_group,\n    t.month AS month,\n    COALESCE(SUM(t.total_amount), 0) AS total_revenue\nFROM rpg.transactions t\nINNER JOIN rpg.players p ON p.player_id = t.player_id\nWHERE t.status = 'SUCCESS'\n  AND t.month BETWEEN $1 AND $2\nGROUP BY p.player_group, t.month\nORDER BY month ASC NULLS LAST\nLIMIT $3"
+    },
+    {
+      "case_id": "B0-Q3",
+      "description": "Doanh thu theo date trong 1 tháng (2025-11)",
+      "fact_table": "transactions",
+      "runs": 5,
+      "p50_ms": 2.762,
+      "p95_ms": 2.779,
+      "min_ms": 2.741,
+      "max_ms": 2.783,
+      "indexes_used": [
+        "idx_tx_success_month_player"
+      ],
+      "fact_seq_scans": [],
+      "expect_index_scan": true,
+      "passed": true,
+      "sql": "SELECT\n    t.tx_date AS date,\n    COALESCE(SUM(t.total_amount), 0) AS total_revenue\nFROM rpg.transactions t\nWHERE t.status = 'SUCCESS'\n  AND t.month = $1\nGROUP BY t.tx_date\nORDER BY date ASC NULLS LAST\nLIMIT $2"
+    },
+    {
+      "case_id": "B0-Q4",
+      "description": "Doanh thu lọc player_level >= 40 nhóm theo item_category",
+      "fact_table": "transactions",
+      "runs": 5,
+      "p50_ms": 38.101,
+      "p95_ms": 38.332,
+      "min_ms": 37.699,
+      "max_ms": 38.378,
+      "indexes_used": [],
+      "fact_seq_scans": [
+        "transactions"
+      ],
+      "expect_index_scan": false,
+      "passed": true,
+      "sql": "SELECT\n    i.item_category AS item_category,\n    COALESCE(SUM(t.total_amount), 0) AS total_revenue,\n    COUNT(DISTINCT t.player_id) AS buyer_count\nFROM rpg.transactions t\nINNER JOIN rpg.items i ON i.item_id = t.item_id\nINNER JOIN rpg.players p ON p.player_id = t.player_id\nWHERE t.status = 'SUCCESS'\n  AND p.player_level >= $1\nGROUP BY i.item_category\nORDER BY total_revenue DESC NULLS LAST\nLIMIT $2"
+    },
+    {
+      "case_id": "B0-Q5",
+      "description": "total_playtime và session_count theo player_group trong 1 tháng (2025-11)",
+      "fact_table": "sessions",
+      "runs": 5,
+      "p50_ms": 11.687,
+      "p95_ms": 11.889,
+      "min_ms": 11.498,
+      "max_ms": 11.931,
+      "indexes_used": [
+        "idx_sessions_month_player"
+      ],
+      "fact_seq_scans": [],
+      "expect_index_scan": true,
+      "passed": true,
+      "sql": "SELECT\n    p.player_group AS player_group,\n    COALESCE(SUM(s.duration_seconds), 0) AS total_playtime,\n    COUNT(s.session_id) AS session_count,\n    (COALESCE(SUM(s.duration_seconds), 0))::NUMERIC / NULLIF(COUNT(s.session_id), 0) AS average_session_duration\nFROM rpg.sessions s\nINNER JOIN rpg.players p ON p.player_id = s.player_id\nWHERE s.month = $1\nGROUP BY p.player_group\nORDER BY total_playtime DESC NULLS LAST\nLIMIT $2"
+    },
+    {
+      "case_id": "B0-Q6",
+      "description": "So sánh doanh thu 2 tháng liên tiếp (2025-11 vs 2025-10) theo item_category",
+      "fact_table": "transactions",
+      "runs": 5,
+      "p50_ms": 10.157,
+      "p95_ms": 10.3,
+      "min_ms": 9.825,
+      "max_ms": 10.328,
+      "indexes_used": [
+        "idx_tx_success_month_item"
+      ],
+      "fact_seq_scans": [],
+      "expect_index_scan": true,
+      "passed": true,
+      "sql": "SELECT\n    i.item_category AS item_category,\n    COALESCE(SUM(t.total_amount) FILTER (WHERE t.month = $1), 0) AS total_revenue,\n    COALESCE(SUM(t.total_amount) FILTER (WHERE t.month = $1), 0) AS curr_revenue,\n    COALESCE(SUM(t.total_amount) FILTER (WHERE t.month = $2), 0) AS prev_revenue,\n    (COALESCE(SUM(t.total_amount) FILTER (WHERE t.month = $1), 0) - COALESCE(SUM(t.total_amount) FILTER (WHERE t.month = $2), 0))::NUMERIC / NULLIF(COALESCE(SUM(t.total_amount) FILTER (WHERE t.month = $2), 0), 0) AS revenue_growth\nFROM rpg.transactions t\nINNER JOIN rpg.items i ON i.item_id = t.item_id\nWHERE t.status = 'SUCCESS'\n  AND t.month IN ($1, $2)\nGROUP BY i.item_category\nORDER BY revenue_growth ASC NULLS LAST\nLIMIT $3"
+    }
+  ]
+}

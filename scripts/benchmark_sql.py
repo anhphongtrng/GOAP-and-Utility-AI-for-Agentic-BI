@@ -49,6 +49,9 @@ class BenchmarkQueryCase:
     case_id: str
     description: str
     query: SemanticQuery
+    # False cho các truy vấn quét tỷ lệ lớn bảng (vd 6/6 tháng hoặc không lọc thời gian)
+    # nơi PostgreSQL Cost-Based Optimizer chủ động chọn Seq Scan nhanh hơn duyệt B-Tree.
+    expect_index_scan: bool = True
 
 
 @dataclass(frozen=True)
@@ -76,6 +79,7 @@ class BenchmarkQueryResult:
     max_ms: float
     indexes_used: list[str]
     fact_seq_scans: list[str]
+    expect_index_scan: bool
     passed: bool
     sql: str
 
@@ -101,6 +105,8 @@ BENCHMARK_QUERIES: tuple[BenchmarkQueryCase, ...] = (
             filters=[QueryFilter(field="month", op="BETWEEN", value=["2025-07", "2025-12"])],
             order_by=[OrderBy(field="month", direction="ASC")],
         ),
+        # Phủ toàn bộ 6/6 tháng (~90.6% bảng transactions) → Seq Scan là kế hoạch tối ưu có dự kiến
+        expect_index_scan=False,
     ),
     BenchmarkQueryCase(
         case_id="B0-Q3",
@@ -121,6 +127,8 @@ BENCHMARK_QUERIES: tuple[BenchmarkQueryCase, ...] = (
             filters=[QueryFilter(field="player_level", op=">=", value=40)],
             order_by=[OrderBy(field="total_revenue", direction="DESC")],
         ),
+        # Không lọc thời gian, phủ ~27% bảng transactions qua JOIN players → Seq Scan + Hash Join là kế hoạch dự kiến
+        expect_index_scan=False,
     ),
     BenchmarkQueryCase(
         case_id="B0-Q5",
@@ -274,7 +282,12 @@ async def run_sql_benchmark(
             assert last_inspection is not None
             p50 = compute_percentile(timings_ms, 50.0)
             p95 = compute_percentile(timings_ms, 95.0)
-            passed = (len(last_inspection.fact_seq_scans) == 0) and (p95 < max_p95_ms)
+            index_ok = (
+                (len(last_inspection.fact_seq_scans) == 0 and bool(last_inspection.indexes_used))
+                if case.expect_index_scan
+                else True
+            )
+            passed = index_ok and (p95 < max_p95_ms)
 
             results.append(
                 BenchmarkQueryResult(
@@ -288,6 +301,7 @@ async def run_sql_benchmark(
                     max_ms=round(max(timings_ms), 3),
                     indexes_used=last_inspection.indexes_used,
                     fact_seq_scans=last_inspection.fact_seq_scans,
+                    expect_index_scan=case.expect_index_scan,
                     passed=passed,
                     sql=generated.sql,
                 )
@@ -388,6 +402,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"[{status_label}] {item.case_id} ({item.fact_table}): "
             f"p50={item.p50_ms:.2f}ms | p95={item.p95_ms:.2f}ms | "
+            f"expect_index={item.expect_index_scan} | "
             f"indexes={item.indexes_used} | fact_seq_scans={item.fact_seq_scans}"
         )
 

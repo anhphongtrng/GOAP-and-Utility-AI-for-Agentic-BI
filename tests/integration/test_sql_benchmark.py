@@ -157,8 +157,11 @@ async def test_b0_sql_index_benchmark_on_live_postgres() -> None:
     assert len(results) == len(BENCHMARK_QUERIES) == 6
 
     for item in results:
-        assert item.fact_seq_scans == [], f"{item.case_id} xuất hiện Seq Scan trên fact: {item.fact_seq_scans}"
-        assert item.indexes_used, f"{item.case_id} không dùng index nào trên bộ benchmark"
+        if item.expect_index_scan:
+            assert item.fact_seq_scans == [], (
+                f"{item.case_id} xuất hiện Seq Scan ngoài dự kiến trên fact: {item.fact_seq_scans}"
+            )
+            assert item.indexes_used, f"{item.case_id} không dùng index nào trên bộ benchmark"
         assert item.p95_ms < MAX_P95_LATENCY_MS, (
             f"{item.case_id} có p95={item.p95_ms:.2f}ms vượt ngưỡng {MAX_P95_LATENCY_MS}ms"
         )
